@@ -1,12 +1,25 @@
 using System.Collections;
 using UnityEngine;
 
+/// <summary>Side of a teleport within its room's local cardinal orientation.</summary>
+public enum TeleportOrientation
+{
+    North,
+    East,
+    South,
+    West
+}
+
 /// <summary>
 /// Teleports an actor to a room marker while the screen is covered in black.
 /// Call Teleport(GameObject) from the interaction event.
 /// </summary>
 public class RoomTeleport : MonoBehaviour
 {
+    [Header("Orientación")]
+    [Tooltip("Lado de la sala en el que está este acceso. Es una etiqueta lógica; no rota el objeto.")]
+    [SerializeField] private TeleportOrientation orientation = TeleportOrientation.North;
+
     [Header("Destino")]
     [SerializeField] private Transform destination;
     [SerializeField] private InteractionSensor2D destinationInteractionSensor;
@@ -16,6 +29,16 @@ public class RoomTeleport : MonoBehaviour
 
     private static bool transitionInProgress;
     private bool isTeleporting;
+
+    public TeleportOrientation Orientation { get { return orientation; } }
+    public Transform Destination { get { return destination; } }
+
+    /// <summary>Assigns the destination used by this portal.</summary>
+    public void SetDestination(Transform target, InteractionSensor2D targetSensor = null)
+    {
+        destination = target;
+        destinationInteractionSensor = targetSensor;
+    }
 
     /// <summary>Connect this to the interaction event that runs when the player presses Interact.</summary>
     public void Teleport(GameObject actor)

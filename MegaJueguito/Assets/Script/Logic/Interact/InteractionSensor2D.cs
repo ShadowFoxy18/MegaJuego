@@ -150,6 +150,10 @@ public class InteractionSensor2D : MonoBehaviour
         if (!showDetectionRadius)
             return;
 
+        // InteractionArea2D draws the configured circle, ellipse, or rectangle instead.
+        if (GetComponent<InteractionArea2D>() != null)
+            return;
+
         CircleCollider2D circle = GetComponent<CircleCollider2D>();
         if (circle == null)
             return;

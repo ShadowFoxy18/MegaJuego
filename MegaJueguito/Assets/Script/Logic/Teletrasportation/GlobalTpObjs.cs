@@ -20,7 +20,8 @@ public class GlobalTpObjs : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            // A duplicate component must not delete its owner (for example, a room's TpController).
+            Destroy(this);
             return;
         }
 
