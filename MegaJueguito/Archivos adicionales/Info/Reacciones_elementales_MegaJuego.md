@@ -8,6 +8,7 @@
 |---|---|
 | **Elemento** | Base temática y mecánica del sistema: Agua, Hielo, Fuego, Electricidad, Naturaleza, Viento, Éter y Lumen. **Físico** existe aparte de estas ramas. |
 | **Aplicación elemental** | Marca temporal que un ataque puede dejar en un objetivo para habilitar interacciones posteriores. Que un ataque haga daño de un elemento **no implica automáticamente** que aplique su marca: cada acción debe declarar si aplica elemento. |
+| **Tipo de daño Físico** | Contundente, cortante o perforante; lo determinan el arma y la habilidad ejecutada. No se plantea que el objetivo acumule simultáneamente varias aplicaciones físicas distintas. |
 | **Anomalía elemental** | Estado o consecuencia producida por una aplicación o interacción elemental. Puede añadir reglas como cargas, duración, daño, control o cambios de estadísticas. |
 | **Reacción elemental** | Interacción entre elementos, aplicaciones y estados. Puede cambiar el daño, añadir daño, transformar estados o limpiar efectos. |
 | **AV** | Valor de acción usado para ordenar turnos. Un retraso suma AV al valor actual del afectado; retrasa su próxima acción, no se la elimina. |
@@ -174,9 +175,28 @@ Con Maestría 0, el factor es ×1. Con Maestría 500, el término de escalado va
 
 ### Físico
 
+Físico es un sistema aparte de las ramas elementales y, por ahora, tiene tres tipos de daño. El tipo procede del moveset del arma y de la habilidad ejecutada; no se trata como tres marcas simultáneas acumulables sobre el enemigo.
+
+| Tipo de daño | Efecto posible | Estado |
+|---|---|---|
+| **Contundente** | Puede provocar rotura de Defensa. También puede activar Quebrahielo al romper Congelado. | Tipo confirmado; efecto de rotura aún por especificar. |
+| **Cortante** | Puede causar **Laceración**, que inflige daño durante varios turnos. | Ejemplo de diseño; duración, acumulación y daño pendientes. |
+| **Perforante** | Puede aumentar el daño al golpear repetidamente al objetivo. | Ejemplo de diseño; progresión, límite y reinicio pendientes. |
+
+### Armas y habilidades
+
+- Cada personaje puede utilizar hasta dos armas; las armas a dos manos ocupan ambos espacios.
+- El equipamiento se cambia fuera del combate y queda fijo mientras dura el encuentro; no existe cambio de arma durante el combate.
+- Cada personaje mantiene una lista de ataques aprendidos y equipa seis de ellos como repertorio activo. Se desbloquean ataques al subir de nivel o conseguir armas con ataques específicos.
+- Cada ataque tiene sus datos propios: tipo de daño Físico o elemento, potencia/multiplicador, objetivos y coste de energía. Ejemplo: ataque de Fuego a todos con multiplicador de daño del 80 %.
+- Ejemplos de equipamiento: Sylvaine usa bastón y libro; Cassian, instrumento y estoque; Kael puede acceder a tipos contundentes, cortantes y perforantes según el arma equipada.
+- Las dos armas pueden tener funciones distintas: la maga usa el báculo para atacar y el libro para apoyar reacciones; un conjunto de espada y escudo puede dar Guardia tras atacar o permitir Provocar, que aumenta la probabilidad de recibir ataques.
+- Un ataque puede ser elemental y afectar a varios objetivos; por ejemplo, una habilidad de Fuego que golpea a todos con un multiplicador de daño del 80 %.
+- Los ataques obtenidos por un arma requieren tener equipada un arma compatible; por ejemplo, un ataque de estoque requiere estoque. Para programarlo, cada dato de habilidad debería indicar su tipo de arma compatible. El apoyo del libro de la maga y otros efectos secundarios del equipo se concretarán por separado.
+
 | Interacción | Resultado y efecto conocido |
 |---|---|
-| **Acción Física contundente + Congelado** | **Quebrahielo**, Multiplicativa **×1,3** del daño original del golpe contundente que rompe Congelado. Afecta al golpe rompedor; no es una aplicación elemental. |
+| **Acción Física contundente + Congelado** | **Quebrahielo**, Multiplicativa **×1,3** del daño original del golpe contundente que rompe Congelado. Afecta al golpe rompedor; Quebrahielo es una reacción, distinta de la aplicación propia del daño contundente. |
 ### Naturaleza, Viento, Éter y Lumen
 
 | Interacción | Resultado y efecto conocido |
@@ -213,10 +233,10 @@ Vórtice se ha documentado con **2 turnos** y Vórtice Etéreo con **3** en el e
 
 ## 6. Éter: cargas y Corrupción
 
-- La Anomalía Etérea genera **cargas de Corrupción Etérea**.
-- Cada carga aumenta el daño que recibe el afectado; mientras tenga cargas, cada golpe recibido añade daño fijo escalado por Maestría: `Daño fijo según las cargas activas × X % de Maestría`. Esta forma de cálculo quedó acordada en la conversación; X y los valores fijos por carga siguen pendientes.
-- El máximo acordado es de **4 cargas**. Las cargas desaparecen tras **2 turnos del portador**. El documento propone que una nueva Anomalía Etérea renueve su duración; falta confirmarlo.
-- Cuando el objetivo ya tiene 4 cargas, la siguiente aplicación (la quinta) activa **Corrupción** durante 3 turnos.
+- La aplicación de Éter genera **cargas de Corrupción Etérea**. Duran **3 turnos** y aplicar una carga nueva reinicia el contador.
+- Mientras el objetivo tenga cargas y no esté en el estado Corrupción, cada golpe de cualquier aliado añade daño fijo según la cantidad de cargas. X y los valores por cantidad siguen pendientes; no se ha confirmado si dependen de Maestría.
+- El máximo antes del umbral es de **4 cargas**. Cuando el objetivo ya tiene 4, la siguiente aplicación (la quinta) activa **Corrupción** durante 3 turnos.
+- Mientras está activo el estado Corrupción, se suspende el daño adicional de las cargas. Falta definir qué pasa con las cargas acumuladas durante ese estado y si el golpe que activa Corrupción recibe el bono.
 - Corrupción reduce las resistencias elementales del afectado. Hay que cerrar si se refiere a bajar la resistencia elemental del objetivo o a modificar el atributo llamado `PEN a Res` en la fórmula, ya que son operaciones distintas.
 - Éter, Viento y Naturaleza pueden coexistir. La interacción Éter+Viento que transforma Vórtice en Vórtice Etéreo no impide que Naturaleza siga presente.
 
@@ -230,7 +250,7 @@ Vórtice se ha documentado con **2 turnos** y Vórtice Etéreo con **3** en el e
 | Electricidad | Marca de Electricidad | Marca elemental simple; nombre final pendiente. |
 | Naturaleza | Enredado | Estado/aplicación vinculado a control y a su evolución Enredo Corrupto. |
 | Viento | Vórtice | Anomalía que inicia la secuencia de Huracanes. |
-| Éter | Cargas de Corrupción Etérea / Corrupción | Las cargas preceden a Corrupción; no son sinónimos. |
+| Éter | Cargas de Corrupción Etérea / Corrupción | Las cargas duran 3 turnos y su duración se reinicia al aplicar otra. Mientras existan cargas, los golpes de cualquier aliado añaden daño fijo según su cantidad; el bono no se activa durante el estado Corrupción. |
 | Lumen | Purificación | Estado de Lumen durante 3 turnos. No es Agua Bendita ni Santa Cura. |
 | Agua + Lumen | Agua Bendita / Santa Cura | Agua Bendita es la reacción; Santa Cura nombra sus cargas y curación. |
 | Físico contundente | Quebrahielo | Acción contundente que rompe Congelado. |
@@ -303,7 +323,8 @@ Es un esquema conceptual para facilitar la implementación; los nombres de clase
 - Los tres valores de `ReactionDamage` (`ReactionMultiplier`, `ReactionNumerator`, `ReactionDenominator`) para cada reacción que cause daño.
 - Cómo incorpora Tasa de Anomalía la fórmula de daño propio de reacción.
 - Multiplicadores y componente de daño final de Vaporizado, Derretido, Plasma y Quebrahielo en relación con la fórmula común; los factores de golpe actuales son ×1,5, ×2,5, ×1,8 y ×1,3 respectivamente.
-- Daño fijo de cada nivel de carga, porcentaje X de Maestría y qué personaje aporta esa Maestría; confirmar si una nueva Anomalía Etérea renueva la duración.
+- Daño fijo X de cada cantidad de cargas y si escala con Maestría; si se activa por impacto o por acción, y si se aplica al golpe que activa Corrupción.
+- Qué ocurre con las cargas acumuladas al alcanzar la quinta aplicación y durante el estado Corrupción.
 - Qué atributo reduce Corrupción: Resistencia Elemental o `PEN a Res`.
 - Duración/magnitud de retrasos de Sobrecarga, Congelado, Superconductor, Calcinado y Enredo Corrupto.
 - Reglas detalladas de las interacciones Lumen+Naturaleza y Lumen+Éter, manteniendo clara la protección de Purificación.

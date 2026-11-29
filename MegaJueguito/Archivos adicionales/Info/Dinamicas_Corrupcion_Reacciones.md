@@ -8,7 +8,8 @@
 
 - Corrupción puede actuar sobre los elementos y los estados de reacción que ya tenga el usuario afectado.
 - El Éter amplifica los estados de reacción activos. La magnitud y el atributo concreto que amplifica cada estado aún no se han fijado.
-- Corrupción tiene un máximo de 4 cargas. Mientras estén activas, cada golpe recibido añade daño fijo según las cargas multiplicado por X % de Maestría. Las cargas se pierden al terminar 2 turnos del portador.
+- Las cargas de Corrupción Etérea duran 3 turnos; aplicar una nueva carga reinicia esa duración. Mientras haya cargas y el objetivo todavía no esté en el estado Corrupción, cualquier aliado que lo golpee añade daño fijo según la cantidad de cargas. El daño adicional deja de activarse mientras el objetivo está en Corrupción.
+- El máximo previo al umbral es de 4 cargas; una nueva aplicación al tener 4 activa Corrupción durante 3 turnos. La relación exacta entre el estado y las cargas acumuladas al entrar en él aún necesita fijarse.
 - Al aplicar Corrupción a un usuario con Sobrecarga, el efecto de Sobrecarga se limpia y se resuelven las dos interacciones de Éter que corresponden a sus elementos: Agua produce Prisión Etérea y Electricidad produce Descarga Etérea.
 - Viento y Naturaleza no tienen reacción directa. Si Corrupción se aplica a un usuario con Vórtice y Enredado, ambos estados reciben la influencia de Éter por separado: Vórtice pasa a Vórtice Etéreo y Enredado a Enredo Corrupto; pueden coexistir.
 - Algunas reacciones son estados autónomos que actúan periódicamente y no son eliminados por otros estados. Granizo Etéreo es el ejemplo aclarado por el usuario.
@@ -50,7 +51,7 @@ En una acción con varias marcas, conviene tomar una instantánea de estados ant
 | **Viento / Vórtice** | **Vórtice Etéreo** | Corrupción aplicada a un usuario con Vórtice lo transforma. Si también tiene Enredado, este se transforma por separado en Enredo Corrupto. Viento y Naturaleza no reaccionan directamente. | La misma transformación no debe reiniciarse cada vez que se refresque el estado. Los Huracanes derivados del Etéreo son normales y no generan más Huracanes. |
 | **Lumen / Purificación** | Daño ligado al tiempo en Purificación (valor propuesto: 2,5 × turnos) | Corrupción interactúa con Purificación; el catálogo todavía no aclara si la consume. | Si la duración se amplifica antes de calcular el daño, el resultado puede crecer; decidir el orden y si el estado se consume. |
 | **Físico** | No hay una reacción Físico + Corrupción registrada | Quebrahielo sigue siendo la interacción del golpe Físico contundente con Congelado. | No inventar una reacción. Corrupción puede coexistir con efectos físicos salvo que una regla expresa los transforme. |
-| **Éter / cargas etéreas** | Cargas hasta el máximo de 4; el catálogo propone que la aplicación siguiente active Corrupción | Daño aditivo por golpe recibido: daño fijo según cargas × X % de Maestría. | El daño adicional no debe volver a contar como un golpe que activa su propio daño; aclarar si la quinta aplicación consume/resetear cargas. |
+| **Éter / cargas etéreas** | Cargas hasta el máximo de 4; la quinta aplicación activa Corrupción | Cada golpe de cualquier aliado añade daño fijo según la cantidad de cargas; este bono se suspende mientras dure Corrupción. | Definir X, si depende de Maestría, si se procesa por impacto o por acción multigolpe y qué ocurre con las cargas al entrar en Corrupción. |
 
 ## 4. Interacciones con reacciones que ya están activas
 
@@ -139,5 +140,6 @@ Esta distinción ayuda a analizar las reacciones sin confundir un efecto que mod
 - Cómo se resuelven varias reacciones válidas para un mismo impacto.
 - Reparto de las 5 instancias etéreas y de las 3 instancias del Huracán normal derivado cuando varios objetivos tienen marcas compatibles.
 - Prioridad y consumo de marcas si un impacto de Huracán activa interacciones distintas en el mismo objetivo.
-- Valores de Corrupción, Maestría X y reglas de la quinta aplicación tras cuatro cargas.
+- Valor fijo X por cantidad de cargas y si depende de la Maestría del aplicador; qué ocurre con las cargas al entrar en Corrupción.
+- Si el daño adicional se comprueba por cada impacto o una vez por acción (relevante para ataques de varios golpes), y si se aplica al golpe que activa Corrupción.
 - Objetivo de daño por golpe y DPS temporal usado para el balance final.

@@ -1,0 +1,215 @@
+<div id="reaction-catalog-v2" aria-label="Catálogo interactivo de reacciones elementales, versión 2">
+<style>
+#reaction-catalog-v2{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:light-dark(#24222b,#eeeaf4);background:transparent;font-size:14px;line-height:1.4}
+#reaction-catalog-v2 *{box-sizing:border-box}
+#reaction-catalog-v2 .shell{background:light-dark(#f6f4f8,#17151c);border:1px solid light-dark(#ddd8e4,#383340);border-radius:16px;overflow:hidden}
+#reaction-catalog-v2 .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;background:light-dark(#fff,#211e27);border-bottom:1px solid light-dark(#e5e0e9,#393440)}
+#reaction-catalog-v2 .brand{display:flex;align-items:center;gap:10px}.sigil{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#eca9ff,#9452d7);display:grid;place-items:center;color:#24122d;font-weight:700}
+#reaction-catalog-v2 h1,#reaction-catalog-v2 h2,#reaction-catalog-v2 h3,#reaction-catalog-v2 p{margin:0}
+#reaction-catalog-v2 h1{font-size:17px;font-weight:600}.subtitle{font-size:12px;color:light-dark(#726d79,#bcb5c5);margin-top:2px}
+#reaction-catalog-v2 h2{font-size:15px;font-weight:600}#reaction-catalog-v2 h3{font-size:13px;font-weight:600}
+#reaction-catalog-v2 .nav{display:flex;gap:6px}.nav button,.back{font:inherit;color:inherit;border:1px solid light-dark(#dcd6e2,#494350);background:light-dark(#fff,#292530);border-radius:8px;padding:8px 11px;cursor:pointer}.nav button.active{background:light-dark(#ece2f7,#3b2c49);border-color:#a87ac4}
+#reaction-catalog-v2 main{padding:16px;display:grid;gap:15px}
+#reaction-catalog-v2 .intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.tiny{font-size:11px;color:light-dark(#77717e,#bcb5c5)}
+#reaction-catalog-v2 .legend{display:flex;gap:8px;flex-wrap:wrap}.legend span,.tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:500;background:light-dark(#eeeaf2,#393440);color:light-dark(#504a58,#d4cedb)}
+#reaction-catalog-v2 .legend .mult,#reaction-catalog-v2 .tag.mult{background:#dcefff;color:#20496b}#reaction-catalog-v2 .legend .trans,#reaction-catalog-v2 .tag.trans{background:#dff2dc;color:#285e2d}#reaction-catalog-v2 .legend .add,#reaction-catalog-v2 .tag.add{background:#ffe1e9;color:#79364d}#reaction-catalog-v2 .legend .clean,#reaction-catalog-v2 .tag.clean{background:#fff5b5;color:#64530d}
+#reaction-catalog-v2 .map-wrap{background:light-dark(#fff,#211e27);border:1px solid light-dark(#e1dce6,#393440);border-radius:12px;padding:10px;overflow:hidden}
+#reaction-catalog-v2 .network{position:relative;aspect-ratio:1120/780;min-height:480px;max-height:740px}
+#reaction-catalog-v2 .wires{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;pointer-events:none}
+#reaction-catalog-v2 .element-node{position:absolute;z-index:1;transform:translate(-50%,-50%);min-width:94px;text-align:center;padding:7px 10px;border-radius:7px;font-size:11px;font-weight:600;color:#26232c;box-shadow:0 2px 5px #25133519}
+#reaction-catalog-v2 .element-node small{display:block;font-size:9px;font-weight:400;opacity:.8}
+#reaction-catalog-v2 .rx-node{position:absolute;z-index:2;transform:translate(-50%,-50%);width:15.6%;min-height:33px;border:1px solid light-dark(#ddd8e1,#4b4551);border-radius:6px;background:light-dark(#f1f0f1,#302c34);color:light-dark(#312d35,#f4f0f7);font:500 10px/1.15 Inter,system-ui,sans-serif;text-align:center;padding:5px 6px;cursor:pointer;box-shadow:0 2px 4px #25133512}
+#reaction-catalog-v2 .rx-node:hover,.rx-node:focus-visible{background:light-dark(#fff,#3a3441);outline:2px solid #9d6fbe;outline-offset:1px}
+#reaction-catalog-v2 .apps{display:flex;gap:7px;flex-wrap:wrap;padding-top:9px;border-top:1px solid light-dark(#ebe7ee,#3b3640)}
+#reaction-catalog-v2 .app-chip{font-size:10px;padding:5px 8px;border-radius:6px;background:light-dark(#f2eff4,#302c34);color:light-dark(#4c4654,#d4cedb)}
+#reaction-catalog-v2 .mobile-catalog{display:none;grid-template-columns:1fr 1fr;gap:7px}.mobile-catalog button{text-align:left;font:inherit;color:inherit;padding:9px;border:1px solid light-dark(#ded9e3,#4b4551);border-radius:8px;background:light-dark(#fff,#292530)}
+#reaction-catalog-v2 .detail-top{display:flex;align-items:center;gap:12px}.detail-title{flex:1}.back{white-space:nowrap}
+#reaction-catalog-v2 .detail-grid{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:14px;align-items:start}
+#reaction-catalog-v2 .panel{background:light-dark(#fff,#211e27);border:1px solid light-dark(#e1dce6,#393440);border-radius:12px;padding:14px}
+#reaction-catalog-v2 .panel + .panel{margin-top:12px}
+#reaction-catalog-v2 .form-row{display:grid;grid-template-columns:1fr 118px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid light-dark(#eeeaf1,#37323d)}
+#reaction-catalog-v2 .form-row:last-child{border-bottom:0}.form-row label{font-size:12px;color:light-dark(#514b58,#d4cedb)}
+#reaction-catalog-v2 input[type=number]{width:100%;min-width:0;padding:7px 8px;border-radius:7px;border:1px solid light-dark(#d8d2df,#514b58);background:light-dark(#fff,#17151c);color:inherit;font:inherit;font-variant-numeric:tabular-nums}
+#reaction-catalog-v2 input[type=range]{width:100%;accent-color:#9052b6}
+#reaction-catalog-v2 .slider-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}.slider-row output{font-variant-numeric:tabular-nums;font-weight:600;min-width:48px;text-align:right}
+#reaction-catalog-v2 .shared-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shared-grid .form-row{grid-template-columns:1fr 88px}
+#reaction-catalog-v2 .formula{font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:light-dark(#615a69,#d0c9d6);overflow-wrap:anywhere;margin-top:10px}
+#reaction-catalog-v2 .result{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 11px;background:light-dark(#f1edf5,#302a38);border-radius:8px;margin-top:11px}.result strong{font-variant-numeric:tabular-nums}
+#reaction-catalog-v2 .chart-box{min-height:310px}.chart-box [data-viz-container]{min-height:300px}
+#reaction-catalog-v2 .fallback-svg{display:block;width:100%;height:auto;overflow:visible}.fallback-svg text{fill:light-dark(#6b6572,#c9c2d0);font:11px Inter,system-ui,sans-serif}
+#reaction-catalog-v2 .chart-note{border-radius:8px;padding:13px;background:light-dark(#f4f0f6,#302a38);font-size:12px;color:light-dark(#605969,#d4cedb)}
+#reaction-catalog-v2 .status-note{margin-top:10px;font-size:11px;color:light-dark(#756e7c,#bdb6c6)}
+#reaction-catalog-v2 [hidden]{display:none!important}
+@media(max-width:700px){#reaction-catalog-v2 main{padding:12px}.network{display:none}.mobile-catalog{display:grid!important}.detail-grid{grid-template-columns:1fr!important}.bar{align-items:flex-start;flex-wrap:wrap}.nav{width:100%}.intro{align-items:flex-start!important;flex-direction:column}.shared-grid{grid-template-columns:1fr!important}}
+</style>
+<div class="shell">
+  <header class="bar">
+    <div class="brand"><div class="sigil" aria-hidden="true">A</div><div><h1>Reacciones elementales <span class="tiny">V2</span></h1><p class="subtitle">Mapa de combinaciones · simulador de daño por Maestría</p></div></div>
+    <nav class="nav" aria-label="Vistas del catálogo"><button id="nav-map" class="active" type="button">Mapa</button><button id="nav-detail" type="button">Analizar reacción</button></nav>
+  </header>
+  <section id="page-map">
+    <main>
+      <div class="intro"><div><h2>Mapa elemental</h2><p class="subtitle">Pulsa una reacción para abrir su ficha y ver cómo cambia su daño con Maestría.</p></div><div class="legend" aria-label="Tipos de reacción"><span class="mult">Multiplicativa</span><span class="trans">Transformativa</span><span class="add">Aditiva</span><span class="clean">Limpiadora</span></div></div>
+      <div class="map-wrap"><div class="network" id="network" role="group" aria-label="Mapa de elementos conectados a sus reacciones"><svg class="wires" id="wires" viewBox="0 0 1120 780" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div class="mobile-catalog" id="mobile-catalog" aria-label="Todas las reacciones"></div>
+      <div class="apps" aria-label="Aplicaciones base"><span class="app-chip">Agua · Moja</span><span class="app-chip">Hielo · Helado</span><span class="app-chip">Fuego · marca</span><span class="app-chip">Electricidad · marca</span><span class="app-chip">Naturaleza · Enredado</span><span class="app-chip">Viento · Vórtice</span><span class="app-chip">Éter · Cargas Etéreas</span><span class="app-chip">Lumen · Purificación</span></div></div>
+      <p class="tiny">Viento y Naturaleza pueden coexistir sin reacción directa. Físico y Éter no se combinan directamente. Los parámetros pendientes se editan en su ficha.</p>
+    </main>
+  </section>
+  <section id="page-detail" hidden>
+    <main>
+      <div class="detail-top"><button class="back" id="back-map" type="button">← Mapa</button><div class="detail-title"><h2 id="rx-title">Vaporizado</h2><p class="subtitle" id="rx-pair">Agua + Fuego</p></div><span id="rx-type" class="tag">Multiplicativa</span></div>
+      <div class="detail-grid">
+        <div>
+          <section class="panel" aria-labelledby="shared-title"><h3 id="shared-title">Valores compartidos</h3><div class="form-row"><label for="mastery-now">Maestría actual</label><input id="mastery-now" type="number" min="0" max="1200" value="500"></div><div class="slider-row"><input id="mastery-slider" type="range" min="0" max="1200" step="10" value="500" aria-label="Maestría actual de 0 a 1200"><output id="mastery-output" for="mastery-slider">500</output></div>
+            <div class="shared-grid"><div class="form-row"><label for="element-bonus">Bono elemental</label><input id="element-bonus" type="number" value="50" min="0"></div><div class="form-row"><label for="level-mult">Nivel ×</label><input id="level-mult" type="number" value="1" min="0" step="0.1"></div></div>
+            <p class="status-note">La gráfica recorre siempre Maestría 0–1200. Bono elemental y nivel se comparten con las reacciones que usan la fórmula transformativa.</p>
+          </section>
+          <section class="panel"><h3>Parámetros de esta reacción</h3><div id="reaction-fields"></div><div class="result"><span>Daño con la Maestría actual</span><strong id="damage-now">—</strong></div><p id="formula-note" class="formula"></p></section>
+        </div>
+        <section class="panel chart-box" aria-label="Gráfico de daño según Maestría">
+          <h3 id="chart-title">Daño del golpe detonador</h3><p class="subtitle" id="chart-subtitle">Daño en el eje vertical · Maestría 0–1200 en el eje horizontal.</p>
+          <div id="reaction-chart" data-viz-composition>
+            <div data-viz-container></div>
+            <script type="application/json" data-viz-chart>
+              {"id":"reaction-damage-v2","title":"Daño del golpe detonador","summary":"Curva ilustrativa: daño base 1000 y curva multiplicativa compartida Numerator 0.5, Denominator 250. Los valores sirven para previsualizar y se pueden cambiar.","description":"Daño en el eje vertical frente a Maestría de 0 a 1200 en el eje horizontal.","showHeader":false,"height":330,"columns":["Maestria","Dano"],"rows":[[0,1000],[100,1214.286],[200,1352.941],[300,1409.091],[400,1461.538],[500,1500],[600,1529.412],[700,1552.632],[800,1571.429],[900,1587.097],[1000,1600],[1100,1611.111],[1200,1620.69]],"spec":{"type":"line","x":"Maestria","y":"Dano","xLabel":"Maestría","yLabel":"Daño estimado","xDomain":[0,1200],"startAtZero":true,"showLegend":false,"showValues":false,"colors":{"Dano":"var(--chart-1)"},"referenceLines":[{"axis":"x","value":500,"label":"Maestría actual"}]}}
+            </script>
+          </div>
+          <div id="no-damage" class="chart-note" hidden>Esta reacción no causa daño directo. La ficha recoge su efecto de estado; por eso no se dibuja una curva de daño propia.</div>
+          <p class="status-note">Las curvas transformativas y de cargas usan parámetros editables de demostración hasta que fijemos sus valores finales. No representan un balance aprobado.</p>
+        </section>
+      </div>
+    </main>
+  </section>
+</div>
+<script type="module">
+const root = document.getElementById("reaction-catalog-v2");
+const svgNS = "http://www.w3.org/2000/svg";
+const colors = {Agua:"#55dce5",Hielo:"#8797f7",Fuego:"#ff8585",Electricidad:"#ffd966",Naturaleza:"#8de49a",Viento:"#79d8d2",Éter:"#963dd1",Lumen:"#eba2ff",Físico:"#aeb7c2"};
+const elPos = {Agua:[5,18],Hielo:[5,39],Físico:[5,79],Éter:[46,5],Lumen:[73,5],Fuego:[95,18],Electricidad:[95,39],Naturaleza:[95,67],Viento:[46,95]};
+const reactions = [
+ {id:"prision",name:"Prisión Etérea",pair:"Agua + Éter",elements:["Agua","Éter"],type:"Transformativa",model:"formula",description:"Acumula hasta 3 cargas de Agua y explota con daño y retraso; la explosión aplica Moja a los adyacentes.",x:19,y:9},
+ {id:"congelado",name:"Congelado",pair:"Agua + Hielo",elements:["Agua","Hielo"],type:"Transformativa",model:"none",description:"Retrasa la siguiente acción; al llegar el turno, se pierde Congelado y queda Helado.",x:19,y:18},
+ {id:"granizo",name:"Granizo Etéreo",pair:"Hielo + Éter",elements:["Hielo","Éter"],type:"Transformativa",model:"formula",description:"Daño periódico, reducción de Velocidad y aplicación de Helado en el campo.",x:19,y:27},
+ {id:"florecimiento",name:"Florecimiento",pair:"Agua + Naturaleza",elements:["Agua","Naturaleza"],type:"Transformativa",model:"none",description:"Conserva ambas marcas y aplica Enredado a los usuarios adyacentes.",x:19,y:36},
+ {id:"agua-bendita",name:"Agua Bendita / Santa Cura",pair:"Agua + Lumen",elements:["Agua","Lumen"],type:"Transformativa · Limpiadora",model:"none",description:"Limpia estados y marcas y cura; contra un ser etéreo, limpia sus elementos y causa daño ligado a Maestría.",x:19,y:45},
+ {id:"derretido",name:"Derretido",pair:"Hielo + Fuego",elements:["Hielo","Fuego"],type:"Multiplicativa",model:"multiplicative",target:2.5,coefficient:4.5,description:"Multiplica el golpe detonador. La ficha separa el daño del golpe y el factor de reacción.",x:19,y:54},
+ {id:"superconductor",name:"Superconductor",pair:"Hielo + Electricidad",elements:["Hielo","Electricidad"],type:"Transformativa",model:"none",description:"Aumenta el daño Físico y Eléctrico recibido, aplica Electricidad a adyacentes y retrasa la siguiente acción.",x:19,y:63},
+ {id:"escarcha",name:"Escarcha",pair:"Hielo + Naturaleza",elements:["Hielo","Naturaleza"],type:"Transformativa",model:"formula",description:"Cada pétalo causa daño de Hielo al aparecer; al llegar a 3 cargas, explota sobre el objetivo y adyacentes.",x:19,y:72},
+ {id:"quebrahielo",name:"Quebrahielo",pair:"Físico contundente + Congelado",elements:["Físico","Hielo"],type:"Multiplicativa",model:"multiplicative",target:1.3,coefficient:0.9,description:"El golpe contundente que rompe Congelado recibe el multiplicador.",x:19,y:81},
+ {id:"vaporizado",name:"Vaporizado",pair:"Agua + Fuego",elements:["Agua","Fuego"],type:"Multiplicativa",model:"multiplicative",target:1.5,coefficient:1.5,description:"Multiplica el golpe detonador y limpia las dos aplicaciones.",x:43,y:9},
+ {id:"sobrecarga",name:"Sobrecarga",pair:"Agua + Electricidad",elements:["Agua","Electricidad"],type:"Transformativa",model:"none",description:"Mantiene ambos elementos mientras dura y retrasa la siguiente acción.",x:43,y:18},
+ {id:"calcinado",name:"Calcinado",pair:"Fuego + Naturaleza",elements:["Fuego","Naturaleza"],type:"Transformativa",model:"formula",description:"Retrasa la siguiente acción y causa daño según el AV transcurrido y la Maestría.",x:43,y:27},
+ {id:"fuego-karmico",name:"Fuego Kármico",pair:"Fuego + Éter",elements:["Fuego","Éter"],type:"Transformativa",model:"formula",description:"Daño de Fuego durante 3 turnos; no se puede limpiar antes de que termine.",x:43,y:36},
+ {id:"fuego-fatuo",name:"Fuego Fatuo",pair:"Fuego + Lumen",elements:["Fuego","Lumen"],type:"Transformativa · Limpiadora",model:"none",description:"Limpia problemas de estado y potencia movimientos de Fuego. Si el afectado es etéreo, activa una descarga de daño repartido.",x:43,y:45},
+ {id:"plasma",name:"Plasma",pair:"Fuego + Electricidad",elements:["Fuego","Electricidad"],type:"Multiplicativa · Limpiadora",model:"multiplicative",target:1.8,coefficient:2.4,description:"Multiplica el golpe detonador, afecta también a adyacentes y limpia ambas aplicaciones.",x:43,y:54},
+ {id:"charges",name:"Cargas Etéreas",pair:"Éter · aplicación propia",elements:["Éter"],type:"Daño adicional",model:"charges",description:"Hasta 4 cargas. Duran 3 turnos y una nueva aplicación renueva su duración. Cada golpe aliado añade daño según cargas y Maestría; el bono se suspende durante Corrupción.",x:43,y:63},
+ {id:"corruption",name:"Corrupción",pair:"Éter · quinta aplicación",elements:["Éter"],type:"Transformativa",model:"formula",threshold:true,description:"La quinta aplicación tras 4 cargas activa Corrupción durante 3 turnos. Su daño se calcula con la fórmula transformativa; el bono por cargas no funciona durante este estado.",x:43,y:72},
+ {id:"descarga",name:"Descarga Etérea",pair:"Electricidad + Éter",elements:["Electricidad","Éter"],type:"Transformativa",model:"formula",description:"Inflige daño Eléctrico periódico; cada golpe aplica Electricidad.",x:43,y:81},
+ {id:"intensificado",name:"Intensificado",pair:"Electricidad + Naturaleza",elements:["Electricidad","Naturaleza"],type:"Aditiva",model:"none",description:"Da un bono aditivo a los siguientes ataques y aumenta Velocidad sin editar baseAV.",x:67,y:9},
+ {id:"enredo",name:"Enredo Corrupto",pair:"Naturaleza + Éter",elements:["Naturaleza","Éter"],type:"Transformativa",model:"none",description:"Reduce Ataque y Defensa; crea vulnerabilidad a Fuego y Naturaleza sin eliminarse.",x:67,y:18},
+ {id:"enredo-agua",name:"Enredo Corrupto + Agua",pair:"Enredo Corrupto + Agua",elements:["Naturaleza","Agua"],type:"Transformativa",model:"none",description:"Propaga Enredo Corrupto a todos los enemigos.",x:67,y:27},
+ {id:"enredo-hielo",name:"Enredo Corrupto + Hielo",pair:"Enredo Corrupto + Hielo",elements:["Naturaleza","Hielo"],type:"Transformativa",model:"none",description:"Aumenta el daño de los Pétalos Escarchados.",x:67,y:36},
+ {id:"enredo-electro",name:"Enredo Corrupto + Electricidad",pair:"Enredo Corrupto + Electricidad",elements:["Naturaleza","Electricidad"],type:"Transformativa · Aditiva",model:"none",description:"Paraliza, retrasa la siguiente acción y aumenta la probabilidad crítica del atacante que provoca la reacción.",x:67,y:45},
+ {id:"vortice-etereo",name:"Vórtice Etéreo",pair:"Viento + Éter",elements:["Viento","Éter"],type:"Transformativa",model:"none",description:"Transforma Vórtice; abre la secuencia de Huracanes Etéreos.",x:67,y:54},
+ {id:"huracanes",name:"Huracanes elementales",pair:"Vórtice + Agua / Hielo / Fuego / Electricidad",elements:["Viento","Agua","Hielo","Fuego","Electricidad"],type:"Transformativa",model:"formula",description:"Crea impactos elementales que reducen resistencia e impregnan a los usuarios alcanzados; las interacciones hijas tienen límites de replicación.",x:67,y:63},
+ {id:"purificacion-corruption",name:"Purificación + Corrupción",pair:"Lumen + Éter",elements:["Lumen","Éter"],type:"Transformativa",model:"none",damageUnknown:true,description:"Causa daño según los turnos que el usuario llevaba en Purificación; la expresión numérica continúa provisional y no se ha confirmado que escale con Maestría.",x:67,y:72},
+ {id:"lumen-nature",name:"Lumen + Naturaleza",pair:"Lumen + Naturaleza",elements:["Lumen","Naturaleza"],type:"Pendiente",model:"none",description:"Combinación reconocida; su efecto todavía no tiene ficha cerrada.",x:67,y:81},
+ {id:"nature-wind",name:"Naturaleza + Viento",pair:"Naturaleza + Viento",elements:["Naturaleza","Viento"],type:"Sin reacción directa",model:"none",description:"Las marcas pueden coexistir. Un Huracán infundido puede interactuar por separado con ambas.",x:87,y:48}
+];
+
+const elementNodes = Object.entries(elPos);
+const network = document.getElementById("network");
+const wires = document.getElementById("wires");
+const mobileCatalog = document.getElementById("mobile-catalog");
+const elements = {};
+elementNodes.forEach(([name,pos])=>{
+ const node=document.createElement("div");node.className="element-node";node.dataset.element=name;node.textContent=name;node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";node.style.background=colors[name];
+ network.appendChild(node);elements[name]=pos;
+});
+
+const centers={};
+reactions.forEach(r=>{
+ const node=document.createElement("button");node.type="button";node.className="rx-node";node.dataset.reaction=r.id;node.setAttribute("aria-label","Abrir ficha de "+r.name);node.textContent=r.name;node.style.left=r.x+"%";node.style.top=r.y+"%";network.appendChild(node);centers[r.id]=[r.x,r.y];
+ const mobile=document.createElement("button");mobile.type="button";mobile.textContent=r.name+" · "+r.type;mobile.dataset.reaction=r.id;mobileCatalog.appendChild(mobile);
+});
+
+function svgEl(name,attrs={}){const el=document.createElementNS(svgNS,name);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el;}
+reactions.forEach(r=>{
+ const center=centers[r.id];
+ r.elements.forEach(el=>{
+   const pos=elements[el];if(!pos)return;
+   const line=svgEl("line",{x1:pos[0]*11.2,y1:pos[1]*7.8,x2:center[0]*11.2,y2:center[1]*7.8,stroke:colors[el]||"#a9a1b1","stroke-width":"1.5","stroke-dasharray":"5 5",opacity:".8"});wires.appendChild(line);
+ });
+});
+
+const byId=Object.fromEntries(reactions.map(r=>[r.id,r]));
+let selected="vaporizado";
+let chartElement=null;
+let currentParams={};
+const pageMap=document.getElementById("page-map");
+const pageDetail=document.getElementById("page-detail");
+const navMap=document.getElementById("nav-map");
+const navDetail=document.getElementById("nav-detail");
+const chartRoot=document.getElementById("reaction-chart");
+const chartConfigNode=chartRoot.querySelector("[data-viz-chart]");
+const masteryNow=document.getElementById("mastery-now");
+const masterySlider=document.getElementById("mastery-slider");
+const masteryOutput=document.getElementById("mastery-output");
+const elementBonus=document.getElementById("element-bonus");
+const levelMult=document.getElementById("level-mult");
+const fields=document.getElementById("reaction-fields");
+
+function setPage(detail){pageMap.hidden=detail;pageDetail.hidden=!detail;navMap.classList.toggle("active",!detail);navDetail.classList.toggle("active",detail);if(detail)requestAnimationFrame(()=>{if(chartElement){chartElement.config=buildChart(byId[selected]);}});}
+function inputRow(id,label,value,unit="",step="any"){return `<div class="form-row"><label for="${id}">${label}${unit?` <span class="tiny">${unit}</span>`:""}</label><input id="${id}" type="number" min="0" step="${step}" value="${value}"></div>`;}
+function fmt(n){return Number.isFinite(n)?new Intl.NumberFormat("es-ES",{maximumFractionDigits:1}).format(n):"—";}
+function getMastery(){return Math.max(0,Math.min(1200,Number(masteryNow.value)||0));}
+function damageAt(r,m){const p=currentParams[r.id]||{};if(r.model==="multiplicative"){const base=Number(p.baseHit??1000),num=Number(p.curveNum??0.5),den=Number(p.curveDen??250),coef=Number(p.coefficient??r.coefficient);return base*(1+coef*((m*num)/(m+den)));}
+ if(r.model==="formula"){const mult=Number(p.reactionMultiplier??100),num=Number(p.numerator??2),den=Number(p.denominator??1200),bonus=Number(elementBonus.value)||0,lvl=Number(levelMult.value)||0;return mult*(1+bonus/100)*lvl*(1+(num*m)/(den+m));}
+ if(r.model==="charges"){const charges=Number(p.charges??1),base=Number(p.damagePerCharge??20),pct=Number(p.masteryPct??5);return charges*(base+m*(pct/100));}
+ return null;}
+function rowsFor(r){const rows=[];for(let m=0;m<=1200;m+=100){const damage=damageAt(r,m);if(Number.isFinite(damage))rows.push([m,Number(damage.toFixed(4))]);}return rows;}
+function buildChart(r){const config=JSON.parse(chartConfigNode.textContent);config.title=r.model==="multiplicative"?"Daño total del golpe · "+r.name:"Daño propio de la reacción · "+r.name;config.summary="Curva calculada con los parámetros visibles de esta ficha. La Maestría recorre 0–1200; los valores de demostración no son balance final.";config.rows=rowsFor(r);config.spec.referenceLines=[{axis:"x",value:getMastery(),label:"Maestría actual"}];return config;}
+function fallbackChart(config){
+ const host=chartRoot.querySelector("[data-viz-container]");
+ function draw(c){
+  const rows=c.rows||[];const W=720,H=330,L=64,R=20,T=18,B=52,PW=W-L-R,PH=H-T-B;const ys=rows.map(r=>Number(r[1])).filter(Number.isFinite);const max=Math.max(1,...ys);const yTop=max*1.08;
+  const px=x=>L+(Number(x)/1200)*PW;const py=y=>T+PH-(Number(y)/yTop)*PH;
+  const ticks=[0,300,600,900,1200];let markup=`<svg class="fallback-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.description||"Daño por Maestría"}"><rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  for(let i=0;i<=4;i++){const val=yTop*i/4,y=py(val);markup+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#9992a433"/><text x="${L-9}" y="${y+4}" text-anchor="end">${fmt(val)}</text>`;}
+  ticks.forEach(x=>{const y=H-B;markup+=`<line x1="${px(x)}" y1="${T}" x2="${px(x)}" y2="${y}" stroke="#9992a422"/><text x="${px(x)}" y="${y+20}" text-anchor="middle">${x}</text>`;});
+  const d=rows.map((row,i)=>(i?"L":"M")+px(row[0])+" "+py(row[1])).join(" ");
+  if(d)markup+=`<path d="${d}" fill="none" stroke="#9452b6" stroke-width="2.5"/>`;
+  rows.forEach(row=>{markup+=`<circle cx="${px(row[0])}" cy="${py(row[1])}" r="3" fill="#9452b6" data-tooltip="Maestría ${row[0]} · Daño ${fmt(row[1])}"/>`;});
+  const current=(c.spec.referenceLines||[]).find(x=>x.axis==="x");if(current){markup+=`<line x1="${px(current.value)}" y1="${T}" x2="${px(current.value)}" y2="${H-B}" stroke="#776782" stroke-width="1" stroke-dasharray="4 4"/>`;}
+  markup+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#827a88"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#827a88"/><text x="${L+PW/2}" y="${H-8}" text-anchor="middle">Maestría</text><text transform="translate(16 ${T+PH/2}) rotate(-90)" text-anchor="middle">Daño</text></svg>`;
+  host.innerHTML=markup;
+ }
+ const fallback={_config:null,set config(c){this._config=c;draw(c);},get config(){return this._config;}};return fallback;
+}
+function attachField(id,key){const el=document.getElementById(id);if(!el)return;el.addEventListener("input",()=>{currentParams[selected][key]=Number(el.value);refresh();});}
+function renderFields(r){const p=currentParams[r.id];if(r.model==="multiplicative"){
+ fields.innerHTML=inputRow("field-basehit","Daño base del golpe","1000")+inputRow("field-coeff","BaseMultiplier de esta reacción",p.coefficient??r.coefficient)+`<p class="formula">Factor = 1 + BaseMultiplier × ((Maestría × 0,5) / (Maestría + 250))</p><p class="status-note">Los coeficientes reproducen los multiplicadores de referencia cerca de Maestría 500; siguen siendo editables.</p>`;
+ document.getElementById("field-basehit").value=p.baseHit??1000;document.getElementById("field-basehit").addEventListener("input",e=>{p.baseHit=Number(e.target.value);refresh();});document.getElementById("field-coeff").addEventListener("input",e=>{p.coefficient=Number(e.target.value);refresh();});
+ }else if(r.model==="formula"){
+ fields.innerHTML=inputRow("field-rmult","ReactionMultiplier",p.reactionMultiplier??100)+inputRow("field-rnum","ReactionNumerator",p.numerator??2)+inputRow("field-rden","ReactionDenominator",p.denominator??1200)+`<p class="formula">Daño = ReactionMultiplier × (1 + Bono elemental / 100) × LevelMultiplier × (1 + ReactionNumerator × Maestría / (ReactionDenominator + Maestría))</p><p class="status-note">Parámetros iniciales de demostración; cada reacción conserva los suyos y se ajustan por separado.</p>`;
+ [["field-rmult","reactionMultiplier"],["field-rnum","numerator"],["field-rden","denominator"]].forEach(([id,key])=>document.getElementById(id).addEventListener("input",e=>{p[key]=Number(e.target.value);refresh();}));
+ }else if(r.model==="charges"){
+ fields.innerHTML=inputRow("field-charges","Cargas actuales","1")+inputRow("field-percharge","Daño base por carga","20")+inputRow("field-mastery-pct","Porcentaje de Maestría usado","5","%")+`<p class="formula">Propuesta de cálculo: cargas × (daño base por carga + Maestría × % utilizado)</p><p class="status-note">Fórmula provisional para visualizar la curva; falta aprobarla.</p>`;
+ [["field-charges","charges"],["field-percharge","damagePerCharge"],["field-mastery-pct","masteryPct"]].forEach(([id,key])=>document.getElementById(id).addEventListener("input",e=>{p[key]=Number(e.target.value);refresh();}));
+ }else{fields.innerHTML=`<p class="chart-note">${r.description}</p><p class="status-note">${r.damageUnknown?"Hay daño, pero su fórmula no está cerrada como una curva de Maestría.":"No tiene daño directo definido; por eso no se dibuja una curva propia."}</p>`;}
+}
+function refresh(){const r=byId[selected];masteryOutput.value=fmt(getMastery());masteryOutput.textContent=fmt(getMastery());document.getElementById("damage-now").textContent=r.model==="none"?"Sin daño directo definido":fmt(damageAt(r,getMastery()));
+ const hasDamage=r.model!=="none";document.getElementById("reaction-chart").hidden=!hasDamage;document.getElementById("no-damage").hidden=hasDamage;document.getElementById("chart-title").textContent=r.model==="multiplicative"?"Daño total del golpe detonador":"Daño de la reacción";document.getElementById("chart-subtitle").textContent="Daño (eje izquierdo) · Maestría 0–1200 (eje horizontal).";
+ if(chartElement&&hasDamage){chartElement.config=buildChart(r);}
+}
+async function openReaction(id){selected=id;const r=byId[id];if(!r)return;currentParams[id]=currentParams[id]||{};document.getElementById("rx-title").textContent=r.name;document.getElementById("rx-pair").textContent=r.pair;const typeEl=document.getElementById("rx-type");typeEl.textContent=r.type;typeEl.className="tag "+(r.type.includes("Multiplicativa")?"mult":r.type.includes("Aditiva")?"add":r.type.includes("Limpiadora")?"clean":r.type.includes("Transformativa")?"trans":"");renderFields(r);setPage(true);refresh();if(r.model!=="none"&&!chartElement){
+ try{const chartModule=await import("https://persistent.oaistatic.com/plugins/visualize/charts/1.8.1/element.js");chartElement=chartModule.mountChart(chartRoot.querySelector("[data-viz-container]"),buildChart(r));}
+ catch(error){chartElement=fallbackChart(buildChart(r));}
+ }}
+
+root.addEventListener("click",e=>{const node=e.target.closest("[data-reaction]");if(node){openReaction(node.dataset.reaction);}});
+document.getElementById("back-map").addEventListener("click",()=>setPage(false));navMap.addEventListener("click",()=>setPage(false));navDetail.addEventListener("click",()=>openReaction(selected));
+masteryNow.addEventListener("input",()=>{masterySlider.value=masteryNow.value;refresh();});masterySlider.addEventListener("input",()=>{masteryNow.value=masterySlider.value;refresh();});elementBonus.addEventListener("input",refresh);levelMult.addEventListener("input",refresh);
+</script>
+</div>

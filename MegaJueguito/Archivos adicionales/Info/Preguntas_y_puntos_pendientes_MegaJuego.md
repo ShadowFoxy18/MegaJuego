@@ -18,24 +18,29 @@ Estos puntos se consideran una base de diseño, no una confirmación de que ya h
 
 - ¿Cómo describimos el gancho del juego en una sola frase que explique qué decisión o sensación lo diferencia de otros RPG por turnos?
 - Usando MDA, ¿qué experiencias queremos priorizar: fantasía, narrativa, reto, descubrimiento u otras? ¿Cuáles son las dos o tres principales?
-- ¿Qué decisión interesante debe repetirse en cada combate y en cada piso?
+- **Respondida — prioridad de combate:** coordinar los roles del trío y elegir quién actúa es la decisión principal. Gestionar AV y recursos es una capa secundaria; las reacciones son una herramienta importante para afrontar enemigos. Registro: [Pregunta 01 — Experiencia principal](Pregunta_01_experiencia_principal.md).
 - ¿Cuál es el bucle completo: explorar → combatir → recibir una recompensa → prepararse → elegir cómo avanzar?
-- ¿Cuántos pisos y combates hay en una carrera? ¿Qué puede variar entre carreras y qué contenido está diseñado a mano?
+- **Respondida parcialmente — estructura de la torre:** se avanza piso por piso; cada piso es una red de salas con enemigos o recompensas, inspirada en el Universo Simulado de Honkai: Star Rail. Al entrar en una sala se ven sus puertas y se elige por dónde continuar; se puede volver atrás y explorar otros caminos hasta llegar a la sala del jefe. **Propuesta pendiente:** dar pistas distintas según la sección sobre lo que puede haber tras una puerta, para que el jugador valore el riesgo frente a la recompensa. Las salas conservan su estado al volver; no se reinician. Cada piso genera un mapa fijo para ese intento, que identifica salas, contenidos y rutas; al pasar al siguiente piso se genera otro. Al abandonar la torre definitivamente, se pierde el progreso de subida; al volver a entrar desde cero, el juego cambia automáticamente el tipo de mapa para ese nuevo intento. El cambio no ocurre al retroceder ni al volver a una sala ya visitada. El acceso al jefe se desbloquea al derrotar al minijefe de la zona. **Provisional:** probablemente se avanza al siguiente piso al vencer al jefe. Pendiente: transición/recompensa exacta y cómo alterna el juego entre tipos de mapa.
 - ¿Qué ocurre al morir? ¿Qué se pierde, qué se conserva y qué permite volver a empezar con ganas?
-- ¿Puede el jugador retirarse o regresar? Si cada piso tiene descanso y mercader, ¿qué riesgo queda al continuar?
+- **Respondida parcialmente — derrotas:** si un personaje cae durante el combate y el grupo lo gana, revive al finalizar con poca salud y la mitad de su energía. Si cae todo el grupo, sale de la torre y pierde el progreso de esa subida. La XP permanente ya acumulada se conserva. El destino de los demás recursos de la subida queda aplazado para hablarlo con el equipo.
+- **Base definida, coste pendiente:** en una zona de descanso el jugador puede curar al grupo y salir de la torre; para reanudar desde ese punto pagaría un porcentaje de los recursos obtenidos. Falta definir el porcentaje, qué recursos se cobran y cuándo. El descanso restaura toda la salud y toda la energía. También queda revisar qué riesgo asume quien sigue avanzando.
 - ¿Qué se gana al superar un combate y qué decisiones permite tomar esa recompensa?
 - ¿Cómo termina una zona y qué razón da al jugador para querer entrar en la siguiente?
 
 ## 3. Combate: acciones, AV y recursos
 
 - ¿Qué significa exactamente cada acción para el jugador: **Atacar**, **Aguantar**, **Investigar**, **Consumir objeto** y **Huir**?
-- ¿Aguantar reduce cuánto daño, durante cuánto tiempo y cuánta energía recupera? ¿En qué situación resulta mejor que atacar?
-- ¿Investigar consume un turno o AV? ¿Revela debilidades, estados o la reacción que causaría una combinación? ¿Qué gana el jugador al usarla?
-- ¿Qué tipos de energía hay, cómo se obtienen, en qué se gastan y cómo se recuperan?
+- **Acordado:** Aguantar reduce el daño recibido hasta la siguiente acción del personaje; en esa siguiente acción recupera energía. Pendiente: magnitud de la reducción y cantidad de energía, para el balance.
+- **Respondida parcialmente — Consumir objeto:** usar un objeto durante el combate consume la acción, porque el jugador elige a quién curar o qué efecto aplicar. Pendiente: alcance de objetivos y restricciones de uso.
+- **Respondida parcialmente — Huir:** al seleccionarlo, se inicia la retirada del grupo. Cada personaje omite su turno al llegarle; los enemigos pueden dañarlos mientras esperan. Cuando los tres han omitido su turno, termina el combate por huida. El daño recibido durante la espera es el coste de escapar. Si un personaje queda incapacitado antes de que le toque, cuenta como que ya ha pasado para completar la huida.
+- **Respondida parcialmente — Investigar/Inspeccionar:** consume la acción; lo que descubre queda guardado en el Bestiario. Se usa una vez por enemigo como acción de descubrimiento/confirmación, pero el jugador puede saberlo por deducción. Investigar ofrece dos ventajas: revela las debilidades y resistencias del enemigo, y su moveset completo, incluidas las habilidades y sus efectos sobre aliados y enemigos. Esa información queda oculta hasta investigarlo; después se puede consultar sin coste durante cualquier turno y queda guardada en el Bestiario para futuros encuentros. El jugador no recibe automáticamente una predicción de reacción antes de actuar.
+- **Acordado — turno encadenado:** al romper la Estabilidad de un enemigo se abre inmediatamente una elección para uno de los tres personajes, cuyo turno adicional se coloca con prioridad. Es independiente de los turnos normales y no sustituye ni retrasa su siguiente turno de AV. El mismo objetivo no puede volver a sufrir Aturdimiento hasta recuperar su barra de Estabilidad. La Estabilidad se gestiona independientemente por enemigo: uno puede recuperarse mientras otro queda aturdido, así que los turnos extra pueden encadenarse entre objetivos distintos si sus barras lo permiten. Cuando llega su turno, el enemigo recupera toda su Estabilidad y aun así puede actuar; el Aturdimiento no cancela esa acción. Su efecto confirmado es conceder el turno adicional al aliado elegido. **Propuesta visual pendiente:** destacar a los tres aliados elegibles con un destello blanco u otra señal y mostrar claramente el selector activo. Pendiente: orden exacto de resolución del golpe/reacciones y cómo interactúa el turno extra con otros estados y reacciones.
+- **Respondida parcialmente — Energía:** cada personaje tiene su propia reserva y la gasta en habilidades. Hay una regeneración automática pequeña; Aguantar recupera más energía cuando llega la siguiente acción del personaje. Atacar no genera energía. La energía restante se conserva entre combates y aumenta al comenzar el siguiente. **Propuesta:** permitir objetos que restauren energía; como los objetos consumen una acción, su uso competiría con atacar, defenderse o curar. Cada personaje tiene un máximo de energía que se puede aumentar mediante su árbol permanente de progresión. Pendiente: cantidad que se recupera entre combates, costes de habilidades y si se incluyen los objetos de energía.
 - ¿Qué unidad de tiempo usa el juego? ¿Cómo se traducen velocidad, AV y las acciones adicionales en turnos comprensibles?
 - ¿Cómo se ordenan acciones con el mismo AV? ¿Qué pasa si una acción adicional interrumpe a otra, si el objetivo muere o si el personaje queda incapacitado?
 - ¿Cuánto debería durar un combate normal y cuántas decisiones debería tomar el jugador antes de resolverlo?
-- ¿Qué información ve el jugador antes de confirmar una acción: objetivo, daño estimado, gasto de energía, estado aplicado y posible reacción?
+- **Acordado parcialmente — información de reacciones:** el jugador debe Investigar al enemigo para conocer sus debilidades y las reacciones que puede explotar; la interfaz no le adelanta automáticamente qué reacción desencadenará cada acción. Habrá un apartado de tutoriales donde también se podrán consultar las reacciones, que se irán descubriendo poco a poco. Al aparecer Sylvaine con sus tres elementos iniciales se desbloquea la primera parte del manual. Las reacciones de cada elemento se agregan al manual cuando el jugador desbloquea ese elemento; además, ese desbloqueo muestra una explicación/tutorial breve. La explicación se puede cerrar y consultar después desde el manual. El manual se consulta solo fuera del combate.
+- ¿Qué información ve el jugador antes de confirmar una acción: objetivo, daño estimado, gasto de energía y estado aplicado?
 
 ## 4. Elementos, reacciones y Corrupción
 
@@ -47,16 +52,18 @@ Estos puntos se consideran una base de diseño, no una confirmación de que ya h
 - ¿Cómo se aplica Corrupción: cargas, umbral, daño, duración, renovación y limpieza? ¿Qué riesgo introduce para quien la usa y qué recompensa ofrece?
 - ¿Qué atributo reduce Corrupción: resistencia elemental, penetración u otro? ¿La misma regla se utiliza en el documento, la hoja de cálculo y Unity?
 - ¿Qué sucede con Lumen y Purificación cuando se aplican otros elementos? ¿Cómo se comunica el bloqueo al jugador?
-- ¿Qué significa Físico dentro del sistema: una marca, un tipo de daño sin marca o una mecánica propia?
+- **Respondida parcialmente — Físico y armas:** Físico es un sistema aparte con tipos contundente, cortante y perforante. El arma y la habilidad definen el tipo de daño o elemento; no se plantea que el enemigo acumule a la vez varias aplicaciones físicas distintas. Cada personaje puede llevar hasta dos armas y una de dos manos ocupa ambos espacios. Falta definir los efectos y acumulaciones físicos concretos.
 
 ## 5. Identidad del trío, progresión y experiencia por sesión
 
-- ¿Qué puede hacer cada personaje que ningún otro pueda sustituir fácilmente?
-- ¿Cómo se expresa en juego la función de Kael como guerrero de daño directo si actúa menos que la maga y el bardo?
-- ¿Qué decisión táctica propia tendrá Físico? ¿Golpe lento y pesado, romper estados, aprovechar Aguantar u otra opción? ¿Qué riesgo acompaña a su recompensa?
+- **Respondida — identidad táctica:** Kael aporta daño bruto y aprovecha debilidades; Sylvaine aplica elementos con eficacia y causa la mayor parte de su daño mediante reacciones y elementos/criaturas generados por sus habilidades, con poco daño bruto directo; Cassian amplifica y protege con Éter, con poco daño propio y dependencia del grupo. Registro: [Pregunta 02 — Identidad táctica del trío](Pregunta_02_identidad_tactica_del_trio.md).
+- **Respondida — adaptación a resistencias:** Sylvaine puede cambiar a otros elementos y, junto a Cassian y las reacciones, aplicar `PEN a Res` al elemento que quieren explotar. El usuario considera más valiosa la PEN contra enemigos con resistencia alta (por ejemplo, 60 % a Fuego) que contra enemigos con resistencia baja o nula. Pendiente: valores, límites y acumulación de PEN.
+- **Aclaración registrada:** Éter y Físico no se combinan entre sí; Cassian necesita una aplicación elemental de Sylvaine para combinar Éter con otro elemento. Corrupción es la aplicación elemental de Éter y puede causar daño al aplicarse; Éter también amplifica el daño de otros elementos. Las cargas duran 3 turnos y se renuevan al aplicar otra; mientras están activas, cualquier aliado añade daño fijo según las cargas al golpear. Ese bono no se activa durante el estado Corrupción. Pendiente: fijar X, su relación con Maestría y qué pasa con las cargas al alcanzar la quinta aplicación.
+- **Respondida parcialmente — armas y repertorio:** cada personaje equipa hasta dos armas; las de dos manos ocupan ambos espacios y el equipo se cambia fuera del combate. Cada personaje desbloquea ataques al subir de nivel o conseguir armas, y elige seis de una lista para su repertorio activo. Cada ataque define daño físico o elemental, potencia, objetivos y coste de energía. Interpreto las cinco opciones generales ya enumeradas (Atacar, Aguantar, Investigar, Consumir objeto, Huir) como distintas de esos seis ataques equipados; confirmar esta lectura terminológica.
+- **Respondida — requisito de arma:** los ataques obtenidos por un arma requieren tener equipada un arma compatible. Por ejemplo, un ataque de estoque no se puede ejecutar sin estoque.
 - ¿Los tres deberían alcanzar el mismo daño por acción o el mismo aporte total con patrones distintos? ¿Qué queremos que sea útil en cada rol?
 - Para cada sesión o tramo, ¿qué mecánica aprende el jugador, qué contenido ve, qué logra completar y cuánto dura?
-- ¿Qué progresión se obtiene entre combates y entre carreras? ¿Las recompensas fortalecen al personaje, amplían opciones o revelan contenido?
+- **Respondida parcialmente — progresión elemental de Sylvaine:** al avanzar por la torre se gana afinidad en Agua, Fuego o Viento; al llegar a un umbral se desbloquea su elemento asociado. La XP acumulada persiste entre intentos y se puede distribuir en mejoras permanentes del personaje, no solo afinidad inicial (también se mencionaron daño y Maestría inicial); la afinidad normal se reinicia en cada ascenso. Las mejoras permanentes se organizan en un árbol propio para cada personaje. Pendiente: ramas, si las elecciones serán excluyentes o acumulables, costes, límites y redundancias entre mejoras y afinidad de torre. Registro: [Pregunta 01 — Experiencia principal](Pregunta_01_experiencia_principal.md).
 - ¿Cómo evita el juego que la dificultad sea una subida lineal sin descansos, descubrimientos o momentos de dominio?
 - ¿Qué ayuda se ofrece si el jugador no entiende una reacción o pierde varias veces? ¿Cómo se puede reintentar rápido?
 - ¿Qué debería descubrir un jugador nuevo durante los primeros minutos, antes de leer explicaciones largas?
@@ -115,3 +122,59 @@ Antes de ajustar el balance, contrastar la misma acción en la fórmula escrita,
 6. Ajustar los roles y el ritmo con datos de juego.
 7. Integrar gradualmente pisos, recompensas, más reacciones, economía y diálogos.
 8. Consolidar los acuerdos y las pruebas en el GDD para que los anexos no diverjan.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

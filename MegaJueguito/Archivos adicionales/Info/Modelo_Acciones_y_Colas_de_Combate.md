@@ -90,6 +90,14 @@ Este DPS es el resultado del modelo del Excel, no una medición del combate ejec
 
 ## 4. Ejemplos del sistema
 
+### Investigar y ataque encadenado al aturdir
+
+- `Investigar` permite conocer las debilidades elementales del enemigo y qué reacciones se pueden explotar. Su función es dar información para preparar la decisión del grupo; todavía falta fijar su coste de acción/AV y cuánto dura o se conserva la información.
+- Sylvaine y Cassian pueden coordinar sus elementos y Éter para explotar esas debilidades.
+- Al aturdir al enemigo, el jugador elige a uno de los tres personajes para ejecutar un ataque adicional, según la referencia de ataques encadenados de *Zenless Zone Zero*.
+- El diseño aún no define si este “turno adicional” es una sola acción de ataque o un turno normal completo. También faltan sus reglas de AV, coste, prioridades, aplicación de estados, reacciones y posibilidad de encadenar otro aturdimiento.
+- Recomendación técnica pendiente de validar: registrar el ataque encadenado como evento/acción adicional con el personaje elegido y el aturdimiento que lo originó. Así se podrá resolver en la cola sin alterar por accidente el AV normal.
+
 ### Huracán Etéreo
 
 - La acción que lo provoca resuelve el impacto/reacción correspondiente.

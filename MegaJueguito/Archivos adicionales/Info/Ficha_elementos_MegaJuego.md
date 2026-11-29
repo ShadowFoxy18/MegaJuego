@@ -141,7 +141,7 @@ Esto es importante porque las fichas visuales iniciales eran V1 y algunas reacci
 | **Viento** | Sin marca elemental previa, su anomalía genera Vórtice; luego puede pasar a Vórtice Etéreo y a Huracanes. |
 | **Éter** | Soporte que genera cargas etéreas; la quinta aplicación tras cuatro cargas activa Corrupción. Puede coexistir con Naturaleza y Viento. |
 | **Lumen** | Soporte y estado purificado del Éter; aplica Purificación. Su ficha debe separar sus interacciones con Agua/Fuego de las otras interacciones aún por especificar. |
-| **Físico** | Rama aparte; destacar acciones contundentes y su interacción Quebrahielo con Congelado. |
+| **Físico** | Sistema aparte con daño contundente, cortante y perforante. El arma y la habilidad determinan el tipo; el equipo se fija fuera del combate. No se plantea que el enemigo acumule simultáneamente varias aplicaciones físicas distintas. Como ejemplos, el contundente puede romper Defensa, el cortante causar Laceración y el perforante aumentar el daño con golpes repetidos. Quebrahielo es la interacción del contundente con Congelado. |
 
 ## 7. Resumen de interacción: criterios de presentación
 
