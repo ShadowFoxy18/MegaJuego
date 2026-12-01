@@ -7,14 +7,18 @@ public class WfcSolution
 {
     public WfcRoomOption[,] Cells { get; private set; }
     public Vector2Int StartPosition { get; private set; }
+    public Vector2Int EndPosition { get; private set; }
+    public int EndDistance { get; private set; }
     public int AttemptsUsed { get; private set; }
     public int DisconnectedRoomsRemoved { get; private set; }
 
-    public WfcSolution(WfcRoomOption[,] cells, Vector2Int startPosition, int attemptsUsed,
-        int disconnectedRoomsRemoved)
+    public WfcSolution(WfcRoomOption[,] cells, Vector2Int startPosition, Vector2Int endPosition,
+        int endDistance, int attemptsUsed, int disconnectedRoomsRemoved)
     {
         Cells = cells;
         StartPosition = startPosition;
+        EndPosition = endPosition;
+        EndDistance = endDistance;
         AttemptsUsed = attemptsUsed;
         DisconnectedRoomsRemoved = disconnectedRoomsRemoved;
     }
@@ -45,14 +49,19 @@ public class WfcSolver
     private readonly int height;
     private readonly List<WfcRoomOption> options;
     private readonly Vector2Int startPosition;
+    private readonly int minDistanceFromStartToEnd;
+    private readonly int maxDistanceFromStartToEnd;
     private readonly System.Random random;
 
     public WfcSolver(int width, int height, IReadOnlyList<WfcRoomOption> roomOptions,
-        Vector2Int startPosition, int seed)
+        Vector2Int startPosition, int seed, int minDistanceFromStartToEnd,
+        int maxDistanceFromStartToEnd)
     {
         this.width = width;
         this.height = height;
         this.startPosition = startPosition;
+        this.minDistanceFromStartToEnd = minDistanceFromStartToEnd;
+        this.maxDistanceFromStartToEnd = maxDistanceFromStartToEnd;
         random = new System.Random(seed);
 
         options = new List<WfcRoomOption>(roomOptions);
@@ -77,6 +86,13 @@ public class WfcSolver
         if (maxAttempts <= 0)
         {
             error = "El número máximo de intentos debe ser mayor que cero.";
+            return false;
+        }
+
+        if (minDistanceFromStartToEnd < 0 ||
+            maxDistanceFromStartToEnd < minDistanceFromStartToEnd)
+        {
+            error = "La distancia máxima debe ser igual o mayor que la distancia mínima, y ambas deben ser cero o más.";
             return false;
         }
 
@@ -127,8 +143,18 @@ public class WfcSolver
 
             WfcRoomOption[,] collapsed = CopyCollapsedWave(wave);
             int removedRooms = RemoveUnreachableRooms(collapsed);
+            Vector2Int endPosition = FindFarthestRoom(collapsed, out int endDistance);
 
-            solution = new WfcSolution(collapsed, startPosition, attempt, removedRooms);
+            if (endDistance < minDistanceFromStartToEnd || endDistance > maxDistanceFromStartToEnd)
+            {
+                lastFailure = "La sala más lejana quedó a " + endDistance +
+                              " puerta(s) del inicio; se requiere una distancia entre " +
+                              minDistanceFromStartToEnd + " y " + maxDistanceFromStartToEnd + ".";
+                continue;
+            }
+
+            solution = new WfcSolution(collapsed, startPosition, endPosition, endDistance,
+                attempt, removedRooms);
             return true;
         }
 
@@ -304,6 +330,53 @@ public class WfcSolver
         }
 
         return removedCount;
+    }
+
+    /// <summary>
+    /// Busca la sala con mayor distancia de puertas desde el inicio. Esa celda
+    /// se considera el final lógico de la mazmorra, aunque no use un prefab especial.
+    /// </summary>
+    private Vector2Int FindFarthestRoom(WfcRoomOption[,] cells, out int farthestDistance)
+    {
+        int[,] distances = new int[width, height];
+        for (int x = 0; x < width; x++)
+            for (int y = 0; y < height; y++)
+                distances[x, y] = -1;
+
+        Queue<Vector2Int> pending = new Queue<Vector2Int>();
+        pending.Enqueue(startPosition);
+        distances[startPosition.x, startPosition.y] = 0;
+
+        while (pending.Count > 0)
+        {
+            Vector2Int current = pending.Dequeue();
+            for (int direction = 0; direction < Directions.Length; direction++)
+            {
+                Vector2Int neighbor = current + Directions[direction];
+                if (!IsInside(neighbor) || distances[neighbor.x, neighbor.y] >= 0) continue;
+
+                bool currentHasDoor = HasDoor(cells[current.x, current.y].OpenSides, SideForDirection[direction]);
+                bool neighborHasDoor = HasDoor(cells[neighbor.x, neighbor.y].OpenSides, OppositeSide[direction]);
+                if (!currentHasDoor || !neighborHasDoor) continue;
+
+                distances[neighbor.x, neighbor.y] = distances[current.x, current.y] + 1;
+                pending.Enqueue(neighbor);
+            }
+        }
+
+        Vector2Int farthestRoom = startPosition;
+        farthestDistance = 0;
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                if (distances[x, y] <= farthestDistance) continue;
+                farthestDistance = distances[x, y];
+                farthestRoom = new Vector2Int(x, y);
+            }
+        }
+
+        return farthestRoom;
     }
 
     private bool CanFaceOutside(Vector2Int position, WfcDoorSide sides)

@@ -16,6 +16,12 @@ public class WfcDungeonGenerator : MonoBehaviour
     [Min(1)]
     [SerializeField] private int height = 5;
 
+    [Header("Distancia entre inicio y final")]
+    [Min(0)]
+    [SerializeField] private int minDistanceFromStartToEnd = 3;
+    [Min(0)]
+    [SerializeField] private int maxDistanceFromStartToEnd = 12;
+
     [Header("Colocación en el mundo")]
     [SerializeField] private Vector2 roomSize = new Vector2(16f, 16f);
     [Min(0f)]
@@ -25,6 +31,7 @@ public class WfcDungeonGenerator : MonoBehaviour
     [Min(1)]
     [SerializeField] private int maxAttempts = 100;
     [SerializeField] private int seed = 12345;
+    private int generationIndex;
 
     [ContextMenu("WFC / Generate logical layout")]
     private void GenerateLogicalLayout()
@@ -39,13 +46,20 @@ public class WfcDungeonGenerator : MonoBehaviour
     [ContextMenu("WFC / Generate prefab rooms (Play Mode)")]
     private void GeneratePrefabRooms()
     {
+        RestartDungeon();
+    }
+
+    /// <summary>Elimina el mapa anterior y genera otro usando una semilla nueva.</summary>
+    public void RestartDungeon()
+    {
         if (!Application.isPlaying)
         {
-            Debug.LogWarning("WFC: entra en Play Mode antes de instanciar las salas.", this);
+            Debug.LogWarning("WFC: el botón de reinicio solo funciona durante Play Mode.", this);
             return;
         }
 
-        if (!TrySolve(out WfcSolution solution)) return;
+        int currentSeed = seed + generationIndex++;
+        if (!TrySolve(out WfcSolution solution, currentSeed)) return;
 
         Transform generatedRoot = transform.Find("Generated WFC Dungeon");
         if (generatedRoot == null)
@@ -76,16 +90,26 @@ public class WfcDungeonGenerator : MonoBehaviour
                 // La rotación identidad conserva la orientación creada en el prefab.
                 GameObject room = Instantiate(option.Source.Prefab, position,
                     Quaternion.identity, generatedRoot);
-                room.name = option.Source.PieceName + " [" + x + ", " + y + "]";
+                string roomRole = new Vector2Int(x, y) == solution.EndPosition ? "Final - " : "";
+                if (new Vector2Int(x, y) == solution.StartPosition)
+                    roomRole = "Inicio - ";
+                room.name = roomRole + option.Source.PieceName + " [" + x + ", " + y + "]";
                 spawnedCount++;
             }
         }
 
-        Debug.Log("WFC colocó " + spawnedCount + " salas. Hueco entre salas: " +
+        Debug.Log("WFC reinició la dungeon: colocó " + spawnedCount + " salas. " +
+                  "Distancia inicio-final: " + solution.EndDistance + " puerta(s). " +
+                  "Semilla: " + currentSeed + ". Hueco entre salas: " +
                   gapBetweenRooms + " unidades.", this);
     }
 
     private bool TrySolve(out WfcSolution solution)
+    {
+        return TrySolve(out solution, seed);
+    }
+
+    private bool TrySolve(out WfcSolution solution, int generationSeed)
     {
         solution = null;
 
@@ -109,7 +133,9 @@ public class WfcDungeonGenerator : MonoBehaviour
             height,
             roomCatalog.BuildOptions(),
             startPosition,
-            seed);
+            generationSeed,
+            minDistanceFromStartToEnd,
+            maxDistanceFromStartToEnd);
 
         if (solver.TrySolve(maxAttempts, out solution, out string error))
             return true;
@@ -135,7 +161,9 @@ public class WfcDungeonGenerator : MonoBehaviour
             output.AppendLine();
         }
 
-        output.Append("Inicio: ").Append(solution.StartPosition);
+        output.Append("Inicio: ").Append(solution.StartPosition)
+            .Append(" | Final más lejano: ").Append(solution.EndPosition)
+            .Append(" | Distancia: ").Append(solution.EndDistance).Append(" puerta(s)");
         return output.ToString();
     }
 }
