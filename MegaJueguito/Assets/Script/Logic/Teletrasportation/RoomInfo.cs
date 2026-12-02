@@ -17,6 +17,9 @@ public class RoomInfo : MonoBehaviour
     [Tooltip("Componente TpController de esta sala. Se busca automáticamente en el objeto TpController si está vacío.")]
     [SerializeField] private TpController tpController;
 
+    [Tooltip("Distancia desde el punto del TP de llegada hacia el interior de esta sala. La orientación del TP determina la dirección.")]
+    [SerializeField, Min(0f)] private float distanceFromTeleport = 1.5f;
+
     [Tooltip("Teletransportes RoomTeleport encontrados dentro de esta sala. Se actualiza al validar o refrescar referencias.")]
     [SerializeField] private List<RoomTeleport> roomTeleports = new List<RoomTeleport>();
 
@@ -52,6 +55,12 @@ public class RoomInfo : MonoBehaviour
     public Transform RoomRootTransform
     {
         get { return RoomRoot; }
+    }
+
+    /// <summary>Arrival offset applied to portals belonging to this room.</summary>
+    public float DistanceFromTeleport
+    {
+        get { return distanceFromTeleport; }
     }
 
     /// <summary>Teletransportes encontrados bajo la raíz de esta sala, en orden de jerarquía.</summary>
@@ -91,6 +100,8 @@ public class RoomInfo : MonoBehaviour
 
     private void OnValidate()
     {
+        distanceFromTeleport = Mathf.Max(0f, distanceFromTeleport);
+
         if (string.IsNullOrWhiteSpace(roomName))
             roomName = RoomRoot.name;
 

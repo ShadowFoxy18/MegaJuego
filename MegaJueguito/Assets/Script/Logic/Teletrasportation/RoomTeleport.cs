@@ -120,7 +120,7 @@ public class RoomTeleport : MonoBehaviour
             destinationInteractionSensor.BlockActorUntilExit(actor);
 
         Rigidbody2D body = actor.GetComponent<Rigidbody2D>();
-        Vector3 destinationPosition = destination.position;
+        Vector3 destinationPosition = GetArrivalPosition();
         if (body != null)
         {
             body.position = destinationPosition;
@@ -148,6 +148,67 @@ public class RoomTeleport : MonoBehaviour
 
         isTeleporting = false;
         transitionInProgress = false;
+    }
+
+    private Vector3 GetArrivalPosition()
+    {
+        Vector3 position = destination.position;
+        RoomTeleport destinationTeleport = FindDestinationTeleport();
+        if (destinationTeleport == null)
+            return position;
+
+        RoomInfo destinationRoom = FindDestinationRoom(destinationTeleport);
+        if (destinationRoom == null)
+            return position;
+
+        return position + GetInwardDirection(destinationTeleport, destinationRoom) * destinationRoom.DistanceFromTeleport;
+    }
+
+    private RoomTeleport FindDestinationTeleport()
+    {
+        RoomTeleport teleport = destination.GetComponent<RoomTeleport>();
+        if (teleport != null) return teleport;
+
+        teleport = destination.GetComponentInParent<RoomTeleport>();
+        if (teleport != null) return teleport;
+
+        return destination.GetComponentInChildren<RoomTeleport>(true);
+    }
+
+    private static RoomInfo FindDestinationRoom(RoomTeleport teleport)
+    {
+        Transform current = teleport.transform;
+        while (current != null)
+        {
+            RoomInfo directInfo = current.GetComponent<RoomInfo>();
+            if (directInfo != null && directInfo.RoomRootTransform == current)
+                return directInfo;
+
+            RoomInfo[] childInfos = current.GetComponentsInChildren<RoomInfo>(true);
+            for (int i = 0; i < childInfos.Length; i++)
+                if (childInfos[i] != null && childInfos[i].RoomRootTransform == current)
+                    return childInfos[i];
+
+            current = current.parent;
+        }
+
+        return null;
+    }
+
+    private static Vector3 GetInwardDirection(RoomTeleport teleport, RoomInfo room)
+    {
+        Vector3 localOutward;
+        switch (teleport.Orientation)
+        {
+            case TeleportOrientation.North: localOutward = Vector3.up; break;
+            case TeleportOrientation.East: localOutward = Vector3.right; break;
+            case TeleportOrientation.South: localOutward = Vector3.down; break;
+            case TeleportOrientation.West: localOutward = Vector3.left; break;
+            default: localOutward = Vector3.zero; break;
+        }
+
+        Vector3 outward = room.RoomRootTransform.TransformDirection(localOutward).normalized;
+        return -outward;
     }
 
 }

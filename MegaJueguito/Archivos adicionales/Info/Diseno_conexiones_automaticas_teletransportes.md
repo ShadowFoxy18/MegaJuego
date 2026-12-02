@@ -4,6 +4,8 @@
 **Fecha:** 29 de noviembre de 2026  
 **Ámbito:** salas generadas de la mazmorra/torre
 
+> **Actualización de implementación (2 de diciembre de 2026):** `RoomInfo` ahora incluye el campo configurable `Distance From Teleport` (distancia desde el punto de llegada hacia el interior de la sala). `RoomTeleport` consulta la orientación del portal de destino y aplica ese desplazamiento usando la orientación cardinal transformada por la raíz de la sala. El valor inicial es 1,5 unidades y se puede ajustar por sala; establecerlo en 0 conserva la llegada al punto original. Esta mejora de posición de llegada no implementa por sí sola el emparejamiento automático de portales WFC descrito en este documento.
+
 ## Objetivo
 
 Al generarse un piso, las salas no conocen de antemano qué otra sala quedará a su lado. Por eso los destinos de los teletransportes no deben enlazarse a mano en cada prefab. Un supervisor debe recibir el mapa generado, averiguar qué salas son contiguas y enlazar automáticamente sus teletransportes compatibles.

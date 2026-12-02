@@ -4,8 +4,9 @@ public class DamageManager
     {
         float baseDamage = GetBaseDamage(atk);
         float resistenceMultiplier = GetResistenceMultiplier(atk, def);
+        float elementalMultiplier = GetElementalFactor(atk);
 
-        return (baseDamage * resistenceMultiplier) + atk.additiveDamage + def.additiveDamage;
+        return (baseDamage * resistenceMultiplier * elementalMultiplier) + atk.additiveDamage + def.additiveDamage;
     }
 
     float GetBaseDamage(AttackerStats atk)
