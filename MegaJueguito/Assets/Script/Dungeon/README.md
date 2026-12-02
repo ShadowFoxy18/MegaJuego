@@ -15,9 +15,9 @@ For the current prefabs, the initial catalog values will be:
 
 ## Planned stages
 
-1. Define catalog pieces and their fixed door orientations.
-2. Initialize every grid cell with the valid options; restrict the chosen start cell to start-capable variants.
-3. Implement WFC observation and adjacency propagation.
-4. Check reachability from the start, retry contradictions or disconnected results, then instantiate the selected prefabs.
+1. Define catalog pieces and their fixed door orientations. **Done.**
+2. Solve the grid with WFC observation, adjacency propagation, contradiction retries, and reachability validation. `WfcSolver` now contains this logic.
+3. Add the scene component that configures the grid dimensions, selects a valid start position, and calls the solver.
+4. Instantiate the selected prefabs in the world. Room-to-room character transitions are handled by a separate system.
 
 The earlier `DungeonGenerator` and `DungeonGrid` scripts belong to the previous prototype; the WFC solver does not use them.

@@ -1,0 +1,183 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6849199194768690700
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6446100018251269844}
+  m_Layer: 0
+  m_Name: Dungeon Generator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6446100018251269844
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849199194768690700}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 93.71891, y: 53.244835, z: 0.19102225}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2498625184154084346}
+  - {fileID: 4811885893643238874}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8667537383191151224
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2498625184154084346}
+  - component: {fileID: 5915710645321768836}
+  m_Layer: 0
+  m_Name: WFCManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2498625184154084346
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8667537383191151224}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -7.0089645, y: 2.3895493, z: -0.09201068}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6446100018251269844}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5915710645321768836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8667537383191151224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 738075455c47cb743ac5db1c1e164d53, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  roomPieces:
+  - pieceName: BasicExample Este
+    prefab: {fileID: 2148190767550973844, guid: de6639a2500857f489ee37f89aaeddeb, type: 3}
+    openSides: 2
+    canBeStart: 1
+    weight: 1
+  - pieceName: BasicExample Norte
+    prefab: {fileID: 6474514658334940032, guid: d37e85c86d5ab7147999164dd563678d, type: 3}
+    openSides: 1
+    canBeStart: 1
+    weight: 1
+  - pieceName: BasicExample Oeste
+    prefab: {fileID: 6829047974591144142, guid: d5f242efc2199b64ba286597fa402434, type: 3}
+    openSides: 8
+    canBeStart: 1
+    weight: 1
+  - pieceName: BasicExample Sur
+    prefab: {fileID: 1450501952337052926, guid: 3a877c9b84d95024597e9bf1e36bfceb, type: 3}
+    openSides: 4
+    canBeStart: 1
+    weight: 1
+  - pieceName: BasicExample 2
+    prefab: {fileID: 1637905532548453013, guid: 14391301575594a43bc87412eef08571, type: 3}
+    openSides: 10
+    canBeStart: 0
+    weight: 1
+  - pieceName: BasicExample Norte Este
+    prefab: {fileID: 1804430886811920837, guid: c619633d266cae6428a69580f82ef8d4, type: 3}
+    openSides: 3
+    canBeStart: 1
+    weight: 1
+  - pieceName: BasicExample Norte Oeste
+    prefab: {fileID: 7691368643301118402, guid: b6b5bfdb6cbae634e80256788f6e8db3, type: 3}
+    openSides: 9
+    canBeStart: 1
+    weight: 1
+  - pieceName: BasicExample Norte Sur
+    prefab: {fileID: 8487370556726063158, guid: 45ded838703d17d4bac1906cf18411bd, type: 3}
+    openSides: 5
+    canBeStart: 1
+    weight: 1
+  - pieceName: BasicExample Sur Este
+    prefab: {fileID: 42016223250331798, guid: f41fd909f8d1c9441989f1bde430a0d4, type: 3}
+    openSides: 6
+    canBeStart: 1
+    weight: 1
+  - pieceName: BasicExample Sur Oeste
+    prefab: {fileID: 5054880188908017727, guid: 8c506ff00b9b70a44bda5b37c5482cdb, type: 3}
+    openSides: 12
+    canBeStart: 1
+    weight: 1
+--- !u!1 &9024378968606827061
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4811885893643238874}
+  - component: {fileID: 6575201698173673219}
+  m_Layer: 0
+  m_Name: WFC Dungeon Generator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4811885893643238874
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9024378968606827061}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6446100018251269844}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6575201698173673219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9024378968606827061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e2e0894199522a438a75dbf97149b95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  roomCatalog: {fileID: 5915710645321768836}
+  width: 5
+  height: 5
+  minDistanceFromStartToEnd: 3
+  maxDistanceFromStartToEnd: 12
+  roomSize: {x: 16, y: 16}
+  gapBetweenRooms: {x: 16, y: 16}
+  maxAttempts: 100
+  seed: 12345
