@@ -66,7 +66,7 @@ public class WfcDungeonGenerator : MonoBehaviour
         float cellWidth = maxRoomSize.x + gapBetweenRooms.x;
         float cellHeight = maxRoomSize.y + gapBetweenRooms.y;
         RoomInfo[,] rooms = new RoomInfo[width, height];
-        Bounds[,] roomBounds = new Bounds[width, height];
+        Vector3[,] roomCenters = new Vector3[width, height];
         HashSet<string> usedNames = new HashSet<string>();
         int optionIndex = 0;
         Dictionary<GameObject, Bounds> boundsByPrefab = new Dictionary<GameObject, Bounds>();
@@ -98,12 +98,12 @@ public class WfcDungeonGenerator : MonoBehaviour
                 info.RefreshReferences();
                 info.SetRoomName(uniqueName);
                 rooms[x, y] = info;
-                roomBounds[x, y] = bounds;
+                roomCenters[x, y] = cellCenter;
             }
         }
 
         RoomConnectionSupervisor.ConnectGeneratedGrid(rooms, this);
-        MovePlayerToStart(solution.StartPosition, rooms, roomBounds);
+        MovePlayerToStart(solution.StartPosition, roomCenters);
         Debug.Log("WFC generó " + solution.Cells.Length + " celdas; distancia inicio-final " +
                   solution.EndDistance + " puertas. Semilla: " + currentSeed + ".", this);
     }
@@ -130,7 +130,7 @@ public class WfcDungeonGenerator : MonoBehaviour
         return false;
     }
 
-    private void MovePlayerToStart(Vector2Int start, RoomInfo[,] rooms, Bounds[,] bounds)
+    private void MovePlayerToStart(Vector2Int start, Vector3[,] roomCenters)
     {
         if (playerTransform == null)
         {
@@ -142,13 +142,25 @@ public class WfcDungeonGenerator : MonoBehaviour
             Debug.LogWarning("WFC: no se encontró el personaje con tag Player.", this);
             return;
         }
-        RoomInfo startRoom = rooms[start.x, start.y];
-        if (startRoom == null) return;
-        Vector3 target = startRoom.RoomRootTransform.position + bounds[start.x, start.y].center;
+        Vector3 target = roomCenters[start.x, start.y];
         target.z = playerTransform.position.z;
         Rigidbody2D body = playerTransform.GetComponent<Rigidbody2D>();
-        if (body != null) { body.position = target; body.linearVelocity = Vector2.zero; }
-        else playerTransform.position = target;
+        if (body != null)
+        {
+            body.position = target;
+            body.linearVelocity = Vector2.zero;
+            body.angularVelocity = 0f;
+        }
+
+        // The serialized player reference points to the character root. Moving it
+        // as well keeps child visuals/colliders aligned when the Rigidbody is nested.
+        playerTransform.position = target;
+        foreach (Rigidbody2D childBody in playerTransform.GetComponentsInChildren<Rigidbody2D>(true))
+        {
+            childBody.linearVelocity = Vector2.zero;
+            childBody.angularVelocity = 0f;
+        }
+        Physics2D.SyncTransforms();
     }
 
     private static Bounds GetPrefabLocalBounds(GameObject prefab)
