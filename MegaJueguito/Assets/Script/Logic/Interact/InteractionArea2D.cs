@@ -5,7 +5,9 @@ public enum InteractionAreaShape
     [InspectorName("Círculo")]
     Circle,
     [InspectorName("Rectángulo")]
-    Rectangle
+    Rectangle,
+    [InspectorName("Cuadrado")]
+    Square
 }
 
 public enum InteractionAreaPivot
@@ -31,7 +33,7 @@ public enum InteractionAreaPivot
 }
 
 /// <summary>
-/// Configures an interaction trigger as a circle/ellipse or rectangle and draws its actual bounds.
+/// Configures an interaction trigger as a circle/ellipse, square, or rectangle and draws its actual bounds.
 /// Attach this beside InteractionSensor2D on the same GameObject.
 /// </summary>
 [ExecuteAlways]
@@ -47,6 +49,8 @@ public class InteractionArea2D : MonoBehaviour
     [SerializeField] private Vector2 localPosition;
     [Tooltip("Ancho y alto del rectángulo antes del estiramiento.")]
     [SerializeField] private Vector2 rectangleSize = new Vector2(3.28f, 3.28f);
+    [Tooltip("Longitud de cada lado del cuadrado antes del estiramiento.")]
+    [SerializeField, Min(0.01f)] private float squareSize = 3.28f;
     [Tooltip("Radio del círculo antes del estiramiento.")]
     [SerializeField, Min(0.01f)] private float circleRadius = 1.64f;
     [Tooltip("Estira o comprime la zona de forma independiente en X e Y. Valores 1,1 conservan la forma.")]
@@ -80,6 +84,7 @@ public class InteractionArea2D : MonoBehaviour
     private void OnValidate()
     {
         circleRadius = Mathf.Max(0.01f, circleRadius);
+        squareSize = Mathf.Max(0.01f, squareSize);
         rectangleSize.x = Mathf.Max(0.01f, rectangleSize.x);
         rectangleSize.y = Mathf.Max(0.01f, rectangleSize.y);
         deformation.x = Mathf.Max(0.01f, deformation.x);
@@ -137,12 +142,10 @@ public class InteractionArea2D : MonoBehaviour
             return;
 
         Vector2 stretch = new Vector2(Mathf.Max(0.01f, deformation.x), Mathf.Max(0.01f, deformation.y));
-        Vector2 bounds = shape == InteractionAreaShape.Rectangle
-            ? Vector2.Scale(rectangleSize, stretch)
-            : Vector2.Scale(Vector2.one * (circleRadius * 2f), stretch);
+        Vector2 bounds = GetShapeSize(stretch);
         Vector2 center = localPosition - Vector2.Scale(GetPivotVector(pivot), bounds * 0.5f);
 
-        if (shape == InteractionAreaShape.Rectangle)
+        if (shape == InteractionAreaShape.Rectangle || shape == InteractionAreaShape.Square)
         {
             circleCollider.enabled = false;
             if (polygonCollider != null) polygonCollider.enabled = false;
@@ -187,13 +190,11 @@ public class InteractionArea2D : MonoBehaviour
         if (!showGizmo) return;
 
         Vector2 stretch = new Vector2(Mathf.Max(0.01f, deformation.x), Mathf.Max(0.01f, deformation.y));
-        Vector2 bounds = shape == InteractionAreaShape.Rectangle
-            ? Vector2.Scale(rectangleSize, stretch)
-            : Vector2.Scale(Vector2.one * (circleRadius * 2f), stretch);
+        Vector2 bounds = GetShapeSize(stretch);
         Vector2 center = localPosition - Vector2.Scale(GetPivotVector(pivot), bounds * 0.5f);
         Gizmos.color = gizmoColor;
 
-        if (shape == InteractionAreaShape.Rectangle)
+        if (shape == InteractionAreaShape.Rectangle || shape == InteractionAreaShape.Square)
         {
             Vector3 bottomLeft = transform.TransformPoint(center + new Vector2(-bounds.x, -bounds.y) * 0.5f);
             Vector3 topLeft = transform.TransformPoint(center + new Vector2(-bounds.x, bounds.y) * 0.5f);
@@ -217,6 +218,17 @@ public class InteractionArea2D : MonoBehaviour
             Gizmos.DrawLine(previous, next);
             previous = next;
         }
+    }
+
+    private Vector2 GetShapeSize(Vector2 stretch)
+    {
+        if (shape == InteractionAreaShape.Rectangle)
+            return Vector2.Scale(rectangleSize, stretch);
+
+        if (shape == InteractionAreaShape.Square)
+            return Vector2.Scale(Vector2.one * squareSize, stretch);
+
+        return Vector2.Scale(Vector2.one * (circleRadius * 2f), stretch);
     }
 
     private static Vector2 GetPivotVector(InteractionAreaPivot value)
