@@ -1,169 +1,202 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
-/// <summary>
-/// Configura la cuadrícula, pide una solución al solver y coloca las salas.
-/// </summary>
+/// <summary>Resuelve WFC, coloca las variantes y enlaza sus portales.</summary>
 public class WfcDungeonGenerator : MonoBehaviour
 {
-    [Header("Catálogo")]
+    [Header("Catálogo y personaje")]
     [SerializeField] private WfcRoomCatalog roomCatalog;
+    [SerializeField] private Transform playerTransform;
 
-    [Header("Tamaño de la cuadrícula")]
-    [Min(1)]
-    [SerializeField] private int width = 5;
+    [Header("Cuadrícula")]
+    [Min(1)] [SerializeField] private int width = 5;
+    [Min(1)] [SerializeField] private int height = 5;
+    [Min(0)] [SerializeField] private int minDistanceFromStartToEnd = 3;
+    [Min(0)] [SerializeField] private int maxDistanceFromStartToEnd = 12;
 
-    [Min(1)]
-    [SerializeField] private int height = 5;
+    [Header("Separación física")]
+    [Min(0f)] [SerializeField] private Vector2 gapBetweenRooms = new Vector2(32f, 32f);
 
-    [Header("Distancia entre inicio y final")]
-    [Min(0)]
-    [SerializeField] private int minDistanceFromStartToEnd = 3;
-    [Min(0)]
-    [SerializeField] private int maxDistanceFromStartToEnd = 12;
-
-    [Header("Colocación en el mundo")]
-    [SerializeField] private Vector2 roomSize = new Vector2(16f, 16f);
-    [Min(0f)]
-    [SerializeField] private Vector2 gapBetweenRooms = new Vector2(16f, 16f);
-
-    [Header("Prueba del solver")]
-    [Min(1)]
-    [SerializeField] private int maxAttempts = 100;
+    [Header("WFC")]
+    [Min(1)] [SerializeField] private int maxAttempts = 100;
     [SerializeField] private int seed = 12345;
     private int generationIndex;
 
     [ContextMenu("WFC / Generate logical layout")]
     private void GenerateLogicalLayout()
     {
-        if (!TrySolve(out WfcSolution solution)) return;
-
-        Debug.Log("WFC encontró una distribución en " + solution.AttemptsUsed + " intento(s). " +
-                  "Salas aisladas convertidas en vacío: " + solution.DisconnectedRoomsRemoved + ".\n" +
-                  FormatLayout(solution), this);
+        if (!TrySolve(seed, out WfcSolution solution)) return;
+        Debug.Log(FormatLayout(solution), this);
     }
 
     [ContextMenu("WFC / Generate prefab rooms (Play Mode)")]
-    private void GeneratePrefabRooms()
-    {
-        RestartDungeon();
-    }
+    private void GeneratePrefabRooms() { RestartDungeon(); }
 
-    /// <summary>Elimina el mapa anterior y genera otro usando una semilla nueva.</summary>
     public void RestartDungeon()
     {
         if (!Application.isPlaying)
         {
-            Debug.LogWarning("WFC: el botón de reinicio solo funciona durante Play Mode.", this);
+            Debug.LogWarning("WFC: inicia Play Mode para generar la dungeon.", this);
             return;
         }
 
         int currentSeed = seed + generationIndex++;
-        if (!TrySolve(out WfcSolution solution, currentSeed)) return;
+        if (!TrySolve(currentSeed, out WfcSolution solution)) return;
+
+        List<Bounds> prefabBounds = new List<Bounds>();
+        Vector2 maxRoomSize = Vector2.zero;
+        foreach (WfcRoomOption option in roomCatalog.BuildOptions())
+        {
+            Bounds bounds = GetPrefabLocalBounds(option.Prefab);
+            prefabBounds.Add(bounds);
+            maxRoomSize.x = Mathf.Max(maxRoomSize.x, bounds.size.x);
+            maxRoomSize.y = Mathf.Max(maxRoomSize.y, bounds.size.y);
+        }
 
         Transform generatedRoot = transform.Find("Generated WFC Dungeon");
         if (generatedRoot == null)
         {
-            GameObject rootObject = new GameObject("Generated WFC Dungeon");
-            generatedRoot = rootObject.transform;
+            GameObject root = new GameObject("Generated WFC Dungeon");
+            generatedRoot = root.transform;
             generatedRoot.SetParent(transform, false);
         }
-
-        // Solo limpiamos el contenedor que pertenece a este generador.
         for (int i = generatedRoot.childCount - 1; i >= 0; i--)
             Destroy(generatedRoot.GetChild(i).gameObject);
 
-        int spawnedCount = 0;
+        float cellWidth = maxRoomSize.x + gapBetweenRooms.x;
+        float cellHeight = maxRoomSize.y + gapBetweenRooms.y;
+        RoomInfo[,] rooms = new RoomInfo[width, height];
+        Bounds[,] roomBounds = new Bounds[width, height];
+        HashSet<string> usedNames = new HashSet<string>();
+        int optionIndex = 0;
+        Dictionary<GameObject, Bounds> boundsByPrefab = new Dictionary<GameObject, Bounds>();
+        foreach (WfcRoomOption option in roomCatalog.BuildOptions())
+            boundsByPrefab[option.Prefab] = prefabBounds[optionIndex++];
+
         for (int x = 0; x < width; x++)
+        for (int y = 0; y < height; y++)
         {
-            for (int y = 0; y < height; y++)
+            WfcRoomOption option = solution.Cells[x, y];
+            if (option.IsEmpty) continue;
+
+            Bounds bounds = boundsByPrefab[option.Prefab];
+            Vector3 cellCenter = transform.position + new Vector3(
+                x * cellWidth + cellWidth * 0.5f,
+                y * cellHeight + cellHeight * 0.5f, 0f);
+            Vector3 position = cellCenter - bounds.center;
+            position.z = transform.position.z;
+
+            GameObject room = Instantiate(option.Prefab, position, Quaternion.identity, generatedRoot);
+            string uniqueName = MakeUniqueName(option.PieceName, 0, usedNames);
+            room.name = uniqueName;
+
+            RoomInfo info = room.GetComponentInChildren<RoomInfo>(true);
+            if (info == null)
+                Debug.LogError("WFC: " + uniqueName + " no contiene RoomInfo.", room);
+            else
             {
-                WfcRoomOption option = solution.Cells[x, y];
-                if (option.IsEmpty) continue;
-
-                // Cada celda lógica avanza el tamaño de una sala más el hueco deseado.
-                Vector3 position = transform.position + new Vector3(
-                    x * (roomSize.x + gapBetweenRooms.x),
-                    y * (roomSize.y + gapBetweenRooms.y),
-                    0f);
-
-                // La rotación identidad conserva la orientación creada en el prefab.
-                GameObject room = Instantiate(option.Source.Prefab, position,
-                    Quaternion.identity, generatedRoot);
-                string roomRole = new Vector2Int(x, y) == solution.EndPosition ? "Final - " : "";
-                if (new Vector2Int(x, y) == solution.StartPosition)
-                    roomRole = "Inicio - ";
-                room.name = roomRole + option.Source.PieceName + " [" + x + ", " + y + "]";
-                spawnedCount++;
+                info.RefreshReferences();
+                info.SetRoomName(uniqueName);
+                rooms[x, y] = info;
+                roomBounds[x, y] = bounds;
             }
         }
 
-        Debug.Log("WFC reinició la dungeon: colocó " + spawnedCount + " salas. " +
-                  "Distancia inicio-final: " + solution.EndDistance + " puerta(s). " +
-                  "Semilla: " + currentSeed + ". Hueco entre salas: " +
-                  gapBetweenRooms + " unidades.", this);
+        RoomConnectionSupervisor.ConnectGeneratedGrid(rooms, this);
+        MovePlayerToStart(solution.StartPosition, rooms, roomBounds);
+        Debug.Log("WFC generó " + solution.Cells.Length + " celdas; distancia inicio-final " +
+                  solution.EndDistance + " puertas. Semilla: " + currentSeed + ".", this);
     }
 
-    private bool TrySolve(out WfcSolution solution)
-    {
-        return TrySolve(out solution, seed);
-    }
-
-    private bool TrySolve(out WfcSolution solution, int generationSeed)
+    private bool TrySolve(int generationSeed, out WfcSolution solution)
     {
         solution = null;
-
         if (roomCatalog == null)
         {
-            Debug.LogError("WFC: asigna un catálogo de salas en el Inspector.", this);
+            Debug.LogError("WFC: asigna el catálogo de variantes.", this);
             return false;
         }
-
-        List<string> catalogErrors = roomCatalog.ValidateCatalog();
-        if (catalogErrors.Count > 0)
+        List<string> errors = roomCatalog.ValidateCatalog();
+        if (errors.Count > 0)
         {
-            foreach (string catalogError in catalogErrors)
-                Debug.LogError("WFC: " + catalogError, this);
+            foreach (string error in errors) Debug.LogError("WFC: " + error, this);
             return false;
         }
-
-        Vector2Int startPosition = new Vector2Int(width / 2, height / 2);
-        WfcSolver solver = new WfcSolver(
-            width,
-            height,
-            roomCatalog.BuildOptions(),
-            startPosition,
-            generationSeed,
-            minDistanceFromStartToEnd,
-            maxDistanceFromStartToEnd);
-
-        if (solver.TrySolve(maxAttempts, out solution, out string error))
-            return true;
-
-        Debug.LogError("WFC: " + error, this);
+        WfcSolver solver = new WfcSolver(width, height, roomCatalog.BuildOptions(),
+            new Vector2Int(width / 2, height / 2), generationSeed,
+            minDistanceFromStartToEnd, maxDistanceFromStartToEnd);
+        if (solver.TrySolve(maxAttempts, out solution, out string solverError)) return true;
+        Debug.LogError("WFC: " + solverError, this);
         return false;
+    }
+
+    private void MovePlayerToStart(Vector2Int start, RoomInfo[,] rooms, Bounds[,] bounds)
+    {
+        if (playerTransform == null)
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null) playerTransform = player.transform;
+        }
+        if (playerTransform == null)
+        {
+            Debug.LogWarning("WFC: no se encontró el personaje con tag Player.", this);
+            return;
+        }
+        RoomInfo startRoom = rooms[start.x, start.y];
+        if (startRoom == null) return;
+        Vector3 target = startRoom.RoomRootTransform.position + bounds[start.x, start.y].center;
+        target.z = playerTransform.position.z;
+        Rigidbody2D body = playerTransform.GetComponent<Rigidbody2D>();
+        if (body != null) { body.position = target; body.linearVelocity = Vector2.zero; }
+        else playerTransform.position = target;
+    }
+
+    private static Bounds GetPrefabLocalBounds(GameObject prefab)
+    {
+        Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
+        Bounds result = new Bounds();
+        bool initialized = false;
+        foreach (Renderer renderer in renderers)
+        {
+            Bounds world = renderer.bounds;
+            Vector3 min = world.min, max = world.max;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = new Vector3((i & 1) == 0 ? min.x : max.x,
+                    (i & 2) == 0 ? min.y : max.y, (i & 4) == 0 ? min.z : max.z);
+                Vector3 local = prefab.transform.InverseTransformPoint(corner);
+                if (!initialized) { result = new Bounds(local, Vector3.zero); initialized = true; }
+                else result.Encapsulate(local);
+            }
+        }
+        if (!initialized)
+        {
+            Debug.LogError("WFC: no se pudieron medir los Renderer de " + prefab.name + ".");
+            return new Bounds(Vector3.zero, Vector3.one);
+        }
+        return result;
+    }
+
+    private static string MakeUniqueName(string baseName, int index, HashSet<string> used)
+    {
+        string candidate = index == 0 ? baseName : baseName + "_" + index;
+        return used.Add(candidate) ? candidate : MakeUniqueName(baseName, index + 1, used);
     }
 
     private string FormatLayout(WfcSolution solution)
     {
         System.Text.StringBuilder output = new System.Text.StringBuilder();
-
-        // Se imprime desde la fila norte hacia la sur para leer la matriz como un mapa.
         for (int y = height - 1; y >= 0; y--)
         {
             for (int x = 0; x < width; x++)
             {
                 WfcRoomOption option = solution.Cells[x, y];
-                string cellName = option.IsEmpty ? "VACIO" : option.Source.PieceName;
-                output.Append("[").Append(cellName).Append("] ");
+                output.Append("[").Append(option.IsEmpty ? "VACIO" : option.PieceName).Append("] ");
             }
-
             output.AppendLine();
         }
-
-        output.Append("Inicio: ").Append(solution.StartPosition)
-            .Append(" | Final más lejano: ").Append(solution.EndPosition)
-            .Append(" | Distancia: ").Append(solution.EndDistance).Append(" puerta(s)");
-        return output.ToString();
+        return output.Append("Inicio: ").Append(solution.StartPosition)
+            .Append(" | Final: ").Append(solution.EndPosition)
+            .Append(" | Distancia: ").Append(solution.EndDistance).Append(" puertas").ToString();
     }
 }

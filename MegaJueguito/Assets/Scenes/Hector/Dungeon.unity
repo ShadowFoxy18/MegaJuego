@@ -119,6 +119,11 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!4 &93202466 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9070328106950459779, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+  m_PrefabInstance: {fileID: 890723986}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &890723986
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -259,6 +264,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1949429166
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 7031050452078522272, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_Name
+      value: Tps Interactions
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 506.88226
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 255.62807
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.184861
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7371095831948184946, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c5e44c324eab9cc42a5a3d06375aa6a6, type: 3}
 --- !u!1001 &2540606337910605207
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -404,6 +466,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6575201698173673219, guid: e05118e89143ffb41a75bbe908b3a6a9, type: 3}
+      propertyPath: playerTransform
+      value: 
+      objectReference: {fileID: 93202466}
     - target: {fileID: 6849199194768690700, guid: e05118e89143ffb41a75bbe908b3a6a9, type: 3}
       propertyPath: m_Name
       value: Dungeon Generator
@@ -421,3 +487,4 @@ SceneRoots:
   - {fileID: 6224249582092309489}
   - {fileID: 2540606337910605207}
   - {fileID: 1256451982}
+  - {fileID: 1949429166}

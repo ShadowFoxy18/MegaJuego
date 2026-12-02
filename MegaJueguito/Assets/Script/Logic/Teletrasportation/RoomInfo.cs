@@ -60,6 +60,17 @@ public class RoomInfo : MonoBehaviour
         get { return roomTeleports; }
     }
 
+    /// <summary>Reads currently active portals from the hierarchy instead of the cached Inspector list.</summary>
+    public List<RoomTeleport> GetActiveTeleports()
+    {
+        List<RoomTeleport> active = new List<RoomTeleport>();
+        RoomTeleport[] found = RoomRoot.GetComponentsInChildren<RoomTeleport>(true);
+        foreach (RoomTeleport teleport in found)
+            if (teleport != null && teleport.enabled && IsSelfAndParentsActive(teleport.transform))
+                active.Add(teleport);
+        return active;
+    }
+
     public int TeleportCount
     {
         get { return roomTeleports.Count; }
@@ -129,7 +140,8 @@ public class RoomInfo : MonoBehaviour
         for (int i = 0; i < roomTeleports.Count; i++)
         {
             RoomTeleport candidate = roomTeleports[i];
-            if (candidate != null && candidate.Orientation == orientation)
+            if (candidate != null && candidate.enabled &&
+                IsSelfAndParentsActive(candidate.transform) && candidate.Orientation == orientation)
             {
                 teleport = candidate;
                 return true;
@@ -143,7 +155,21 @@ public class RoomInfo : MonoBehaviour
     private void RefreshTeleportList()
     {
         roomTeleports.Clear();
-        RoomRoot.GetComponentsInChildren(true, roomTeleports);
+        RoomTeleport[] found = RoomRoot.GetComponentsInChildren<RoomTeleport>(true);
+        foreach (RoomTeleport teleport in found)
+            if (teleport != null && teleport.enabled && IsSelfAndParentsActive(teleport.transform))
+                roomTeleports.Add(teleport);
+    }
+
+    private static bool IsSelfAndParentsActive(Transform target)
+    {
+        Transform current = target;
+        while (current != null)
+        {
+            if (!current.gameObject.activeSelf) return false;
+            current = current.parent;
+        }
+        return true;
     }
 
     private static TpController FindTpController(Transform roomRoot)

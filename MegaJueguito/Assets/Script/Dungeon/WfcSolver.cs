@@ -35,14 +35,16 @@ public class WfcSolver
         Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left
     };
 
-    private static readonly WfcDoorSide[] SideForDirection =
+    private static readonly TeleportOrientation[] SideForDirection =
     {
-        WfcDoorSide.North, WfcDoorSide.East, WfcDoorSide.South, WfcDoorSide.West
+        TeleportOrientation.North, TeleportOrientation.East,
+        TeleportOrientation.South, TeleportOrientation.West
     };
 
-    private static readonly WfcDoorSide[] OppositeSide =
+    private static readonly TeleportOrientation[] OppositeSide =
     {
-        WfcDoorSide.South, WfcDoorSide.West, WfcDoorSide.North, WfcDoorSide.East
+        TeleportOrientation.South, TeleportOrientation.West,
+        TeleportOrientation.North, TeleportOrientation.East
     };
 
     private readonly int width;
@@ -220,7 +222,7 @@ public class WfcSolver
     }
 
     private static bool HasCompatibleSupport(List<WfcRoomOption> sourceDomain,
-        WfcRoomOption neighborOption, WfcDoorSide sourceSide, WfcDoorSide neighborSide)
+        WfcRoomOption neighborOption, TeleportOrientation sourceSide, TeleportOrientation neighborSide)
     {
         bool neighborHasDoor = HasDoor(neighborOption.OpenSides, neighborSide);
         foreach (WfcRoomOption sourceOption in sourceDomain)
@@ -379,12 +381,12 @@ public class WfcSolver
         return farthestRoom;
     }
 
-    private bool CanFaceOutside(Vector2Int position, WfcDoorSide sides)
+    private bool CanFaceOutside(Vector2Int position, List<TeleportOrientation> sides)
     {
-        return (position.y == height - 1 && HasDoor(sides, WfcDoorSide.North)) ||
-               (position.x == width - 1 && HasDoor(sides, WfcDoorSide.East)) ||
-               (position.y == 0 && HasDoor(sides, WfcDoorSide.South)) ||
-               (position.x == 0 && HasDoor(sides, WfcDoorSide.West));
+        return (position.y == height - 1 && HasDoor(sides, TeleportOrientation.North)) ||
+               (position.x == width - 1 && HasDoor(sides, TeleportOrientation.East)) ||
+               (position.y == 0 && HasDoor(sides, TeleportOrientation.South)) ||
+               (position.x == 0 && HasDoor(sides, TeleportOrientation.West));
     }
 
     private IEnumerable<Vector2Int> AllPositions()
@@ -408,9 +410,9 @@ public class WfcSolver
         return position.x >= 0 && position.y >= 0 && position.x < width && position.y < height;
     }
 
-    private static bool HasDoor(WfcDoorSide mask, WfcDoorSide side)
+    private static bool HasDoor(List<TeleportOrientation> sides, TeleportOrientation side)
     {
-        return (mask & side) != 0;
+        return sides != null && sides.Contains(side);
     }
 
     private WfcRoomOption[,] CopyCollapsedWave(List<WfcRoomOption>[,] wave)

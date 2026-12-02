@@ -19,12 +19,12 @@ public class TpController : MonoBehaviour
 
     public int TeleportCount
     {
-        get { return roomInfo != null ? roomInfo.TeleportCount : 0; }
+        get { return roomInfo != null ? roomInfo.GetActiveTeleports().Count : 0; }
     }
 
     public IReadOnlyList<RoomTeleport> Teleports
     {
-        get { return roomInfo != null ? roomInfo.RoomTeleports : EmptyTeleportList; }
+        get { return roomInfo != null ? roomInfo.GetActiveTeleports() : EmptyTeleportList; }
     }
 
     private void Reset()

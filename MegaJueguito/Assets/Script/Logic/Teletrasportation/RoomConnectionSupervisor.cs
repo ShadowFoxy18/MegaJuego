@@ -33,6 +33,47 @@ public class RoomConnectionSupervisor : MonoBehaviour
     public IReadOnlyList<RoomInfo> Rooms { get { return rooms; } }
     public IReadOnlyList<RoomConnection> Connections { get { return connections; } }
 
+    /// <summary>Links active doorway TPs between occupied neighboring WFC cells.</summary>
+    public static void ConnectGeneratedGrid(RoomInfo[,] generatedRooms, UnityEngine.Object logContext = null)
+    {
+        int width = generatedRooms.GetLength(0);
+        int height = generatedRooms.GetLength(1);
+        int linkedPairs = 0;
+
+        for (int x = 0; x < width; x++)
+        for (int y = 0; y < height; y++)
+        {
+            RoomInfo room = generatedRooms[x, y];
+            if (room == null) continue;
+            if (x + 1 < width && generatedRooms[x + 1, y] != null &&
+                LinkPair(room, TeleportOrientation.East, generatedRooms[x + 1, y], TeleportOrientation.West))
+                linkedPairs++;
+            if (y + 1 < height && generatedRooms[x, y + 1] != null &&
+                LinkPair(room, TeleportOrientation.North, generatedRooms[x, y + 1], TeleportOrientation.South))
+                linkedPairs++;
+        }
+
+        Debug.Log("Conexiones WFC bidireccionales aplicadas: " + linkedPairs + ".", logContext);
+    }
+
+    private static bool LinkPair(RoomInfo a, TeleportOrientation sideA, RoomInfo b, TeleportOrientation sideB)
+    {
+        bool hasA = a.TryGetTeleport(sideA, out RoomTeleport portalA);
+        bool hasB = b.TryGetTeleport(sideB, out RoomTeleport portalB);
+        if (!hasA && !hasB) return false;
+        if (!hasA || !hasB)
+        {
+            Debug.LogError("Puertas incompatibles entre " + a.RoomName + " y " + b.RoomName + ".");
+            return false;
+        }
+
+        InteractionSensor2D sensorA = portalA.FindInteractionSensor();
+        InteractionSensor2D sensorB = portalB.FindInteractionSensor();
+        portalA.SetDestination(portalB.transform, sensorB);
+        portalB.SetDestination(portalA.transform, sensorA);
+        return true;
+    }
+
     private void Awake()
     {
         RefreshRoomList();
@@ -78,7 +119,11 @@ public class RoomConnectionSupervisor : MonoBehaviour
         for (int i = 0; i < connections.Count; i++)
         {
             RoomConnection connection = connections[i];
-            if (connection == null || connection.roomA == null || connection.roomB == null)
+            if (connection == null)
+                continue;
+            if (connection.roomA == null && connection.roomB == null)
+                continue;
+            if (connection.roomA == null || connection.roomB == null)
             {
                 Debug.LogError($"Conexión {i + 1}: asigna las dos salas.", this);
                 return;
@@ -123,8 +168,8 @@ public class RoomConnectionSupervisor : MonoBehaviour
         for (int i = 0; i < resolved.Count; i++)
         {
             var item = resolved[i];
-            InteractionSensor2D sensorA = item.portalA.GetComponentInChildren<InteractionSensor2D>(true);
-            InteractionSensor2D sensorB = item.portalB.GetComponentInChildren<InteractionSensor2D>(true);
+            InteractionSensor2D sensorA = item.portalA.FindInteractionSensor();
+            InteractionSensor2D sensorB = item.portalB.FindInteractionSensor();
 
             item.portalA.SetDestination(item.portalB.transform, sensorB);
             if (item.connection.twoWay)
