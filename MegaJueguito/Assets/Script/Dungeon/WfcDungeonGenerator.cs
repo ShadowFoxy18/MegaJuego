@@ -22,6 +22,12 @@ public class WfcDungeonGenerator : MonoBehaviour
     [SerializeField] private int seed = 12345;
     private int generationIndex;
 
+    private void Start()
+    {
+        // Generate the first dungeon automatically when Play Mode starts.
+        RestartDungeon();
+    }
+
     [ContextMenu("WFC / Generate logical layout")]
     private void GenerateLogicalLayout()
     {
