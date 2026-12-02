@@ -12,8 +12,9 @@ public class GenerateIcon : MonoBehaviour
     {
         if (iconGameObject == null)
         {
-            Debug.LogError("Asigna un GameObject al campo iconGameObject en el Inspector.", this);
+            // Some room prefabs intentionally remove the optional interaction icon.
             enabled = false;
+            return;
         }
 
         if (!showIconOnStart)
@@ -24,11 +25,13 @@ public class GenerateIcon : MonoBehaviour
 
     public void ShowIcon()
     {
-        iconGameObject.SetActive(true);
+        if (iconGameObject != null)
+            iconGameObject.SetActive(true);
     }
 
     public void HideIcon()
     {
-        iconGameObject.SetActive(false);
+        if (iconGameObject != null)
+            iconGameObject.SetActive(false);
     }
 }

@@ -33,6 +33,26 @@ public class RoomTeleport : MonoBehaviour
     public TeleportOrientation Orientation { get { return orientation; } }
     public Transform Destination { get { return destination; } }
 
+    /// <summary>
+    /// Finds the interaction sensor paired with this TP. In the shared TP prefab,
+    /// the sensor and teleport are siblings under the same interaction container.
+    /// </summary>
+    public InteractionSensor2D FindInteractionSensor()
+    {
+        Transform current = transform;
+        while (current != null)
+        {
+            // Stop before scanning the whole room, which could return another door's sensor.
+            if (current.GetComponentInChildren<RoomInfo>(true) != null) break;
+
+            InteractionSensor2D sensor = current.GetComponentInChildren<InteractionSensor2D>(true);
+            if (sensor != null) return sensor;
+            current = current.parent;
+        }
+
+        return null;
+    }
+
     /// <summary>Assigns the destination used by this portal.</summary>
     public void SetDestination(Transform target, InteractionSensor2D targetSensor = null)
     {
