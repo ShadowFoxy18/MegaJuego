@@ -92,8 +92,17 @@ public class WfcDungeonGenerator : MonoBehaviour
         yield return fade.OscurecerYEsperar();
 
         bool generated = RestartDungeonForPlayer(actor);
-        if (generated && blackHoldDuration > 0f)
-            yield return new WaitForSecondsRealtime(blackHoldDuration);
+        if (generated)
+        {
+            DungeonUI dungeonUI = FindFirstObjectByType<DungeonUI>();
+            if (dungeonUI != null)
+                dungeonUI.subidaPiso();
+            else
+                Debug.LogWarning("WFC: no se encontró DungeonUI; el piso se generó, pero el texto no se actualizó.", this);
+
+            if (blackHoldDuration > 0f)
+                yield return new WaitForSecondsRealtime(blackHoldDuration);
+        }
 
         yield return fade.AclararYEsperar();
 
