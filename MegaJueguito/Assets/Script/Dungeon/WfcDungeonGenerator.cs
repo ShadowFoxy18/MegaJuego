@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,6 +22,7 @@ public class WfcDungeonGenerator : MonoBehaviour
     [Min(1)] [SerializeField] private int maxAttempts = 100;
     [SerializeField] private int seed = 12345;
     private int generationIndex;
+    private bool floorTransitionInProgress;
 
     private void Start()
     {
@@ -40,14 +42,79 @@ public class WfcDungeonGenerator : MonoBehaviour
 
     public void RestartDungeon()
     {
+        RestartDungeonInternal(null);
+    }
+
+    /// <summary>Generates the next floor and moves this actor to its start room.</summary>
+    public bool RestartDungeonForPlayer(GameObject actor)
+    {
+        if (actor == null)
+        {
+            Debug.LogWarning("WFC: no se puede generar el piso siguiente sin un personaje.", this);
+            return false;
+        }
+
+        return RestartDungeonInternal(actor.transform);
+    }
+
+    /// <summary>Starts the next-floor transition on this persistent generator.</summary>
+    public bool BeginFloorTransition(GameObject actor, float blackHoldDuration, DungeonFloorExit source)
+    {
+        if (actor == null)
+        {
+            Debug.LogWarning("WFC: no se puede subir de piso sin un personaje.", this);
+            return false;
+        }
+        if (floorTransitionInProgress) return false;
+        if (GlobalTpObjs.Instance == null || !GlobalTpObjs.Instance.IsReady)
+        {
+            Debug.LogError("La subida de piso necesita un GlobalTpObjs activo con Canvas asignado.", this);
+            return false;
+        }
+        if (!RoomTeleport.TryBeginExternalTransition()) return false;
+
+        floorTransitionInProgress = true;
+        StartCoroutine(AdvanceFloorRoutine(actor, blackHoldDuration, source));
+        return true;
+    }
+
+    private IEnumerator AdvanceFloorRoutine(GameObject actor, float blackHoldDuration, DungeonFloorExit source)
+    {
+        MovementBehavior[] movementScripts = actor.GetComponentsInChildren<MovementBehavior>(true);
+        bool[] wasEnabled = new bool[movementScripts.Length];
+        for (int i = 0; i < movementScripts.Length; i++)
+        {
+            wasEnabled[i] = movementScripts[i].enabled;
+            movementScripts[i].enabled = false;
+        }
+
+        GlobalTpObjs fade = GlobalTpObjs.Instance;
+        yield return fade.OscurecerYEsperar();
+
+        bool generated = RestartDungeonForPlayer(actor);
+        if (generated && blackHoldDuration > 0f)
+            yield return new WaitForSecondsRealtime(blackHoldDuration);
+
+        yield return fade.AclararYEsperar();
+
+        for (int i = 0; i < movementScripts.Length; i++)
+            if (movementScripts[i] != null) movementScripts[i].enabled = wasEnabled[i];
+
+        floorTransitionInProgress = false;
+        RoomTeleport.EndExternalTransition();
+        if (source != null) source.OnFloorTransitionFinished();
+    }
+
+    private bool RestartDungeonInternal(Transform playerForThisGeneration)
+    {
         if (!Application.isPlaying)
         {
             Debug.LogWarning("WFC: inicia Play Mode para generar la dungeon.", this);
-            return;
+            return false;
         }
 
         int currentSeed = seed + generationIndex++;
-        if (!TrySolve(currentSeed, out WfcSolution solution)) return;
+        if (!TrySolve(currentSeed, out WfcSolution solution)) return false;
 
         List<Bounds> prefabBounds = new List<Bounds>();
         Vector2 maxRoomSize = Vector2.zero;
@@ -109,9 +176,12 @@ public class WfcDungeonGenerator : MonoBehaviour
         }
 
         RoomConnectionSupervisor.ConnectGeneratedGrid(rooms, this);
-        MovePlayerToStart(solution.StartPosition, roomCenters);
-        Debug.Log("WFC generó " + solution.Cells.Length + " celdas; distancia inicio-final " +
-                  solution.EndDistance + " puertas. Semilla: " + currentSeed + ".", this);
+        MovePlayerToStart(solution.StartPosition, roomCenters, playerForThisGeneration);
+        Debug.Log("WFC generó " + solution.Cells.Length + " celdas; sala final '" +
+                  solution.Cells[solution.EndPosition.x, solution.EndPosition.y].PieceName +
+                  "' en " + solution.EndPosition + ", a " + solution.EndDistance +
+                  " puertas del inicio. Semilla: " + currentSeed + ".", this);
+        return true;
     }
 
     private bool TrySolve(int generationSeed, out WfcSolution solution)
@@ -136,21 +206,23 @@ public class WfcDungeonGenerator : MonoBehaviour
         return false;
     }
 
-    private void MovePlayerToStart(Vector2Int start, Vector3[,] roomCenters)
+    private void MovePlayerToStart(Vector2Int start, Vector3[,] roomCenters, Transform playerForThisGeneration)
     {
-        if (playerTransform == null)
+        Transform player = playerForThisGeneration != null ? playerForThisGeneration : playerTransform;
+        if (player == null)
         {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null) playerTransform = player.transform;
+            GameObject foundPlayer = GameObject.FindGameObjectWithTag("Player");
+            if (foundPlayer != null) playerForThisGeneration = foundPlayer.transform;
         }
-        if (playerTransform == null)
+        if (player == null) player = playerForThisGeneration;
+        if (player == null)
         {
             Debug.LogWarning("WFC: no se encontró el personaje con tag Player.", this);
             return;
         }
         Vector3 target = roomCenters[start.x, start.y];
-        target.z = playerTransform.position.z;
-        Rigidbody2D body = playerTransform.GetComponent<Rigidbody2D>();
+        target.z = player.position.z;
+        Rigidbody2D body = player.GetComponent<Rigidbody2D>();
         if (body != null)
         {
             body.position = target;
@@ -160,8 +232,8 @@ public class WfcDungeonGenerator : MonoBehaviour
 
         // The serialized player reference points to the character root. Moving it
         // as well keeps child visuals/colliders aligned when the Rigidbody is nested.
-        playerTransform.position = target;
-        foreach (Rigidbody2D childBody in playerTransform.GetComponentsInChildren<Rigidbody2D>(true))
+        player.position = target;
+        foreach (Rigidbody2D childBody in player.GetComponentsInChildren<Rigidbody2D>(true))
         {
             childBody.linearVelocity = Vector2.zero;
             childBody.angularVelocity = 0f;

@@ -33,6 +33,16 @@ public class RoomTeleport : MonoBehaviour
     public TeleportOrientation Orientation { get { return orientation; } }
     public Transform Destination { get { return destination; } }
 
+    /// <summary>Shares the transition lock with non-room teleports such as stairs.</summary>
+    public static bool TryBeginExternalTransition()
+    {
+        if (transitionInProgress) return false;
+        transitionInProgress = true;
+        return true;
+    }
+
+    public static void EndExternalTransition() { transitionInProgress = false; }
+
     /// <summary>
     /// Finds the interaction sensor paired with this TP. In the shared TP prefab,
     /// the sensor and teleport are siblings under the same interaction container.

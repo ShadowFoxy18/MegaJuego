@@ -122,6 +122,26 @@ MonoBehaviour:
     - {fileID: 1787438322736581477, guid: aa9665ea0cf865f468f16e437a98105e, type: 3}
     canBeStart: 1
     weight: 1
+  - prefabs:
+    - {fileID: 8343881287055796627, guid: d696942c67908b943bec97376c57bc6a, type: 3}
+    canBeStart: 0
+    canBeEnd: 1
+    weight: 1
+  - prefabs:
+    - {fileID: 8461382561233461768, guid: 513135a634673974f925ca7255636dd5, type: 3}
+    canBeStart: 0
+    canBeEnd: 1
+    weight: 1
+  - prefabs:
+    - {fileID: 3901408092103037859, guid: 79957ccc30c0e1e49af96f9392da180c, type: 3}
+    canBeStart: 0
+    canBeEnd: 1
+    weight: 1
+  - prefabs:
+    - {fileID: 2573152901254076746, guid: a99b9c8eebc2a614a8afcf77383852c3, type: 3}
+    canBeStart: 0
+    canBeEnd: 1
+    weight: 1
 --- !u!1 &9024378968606827061
 GameObject:
   m_ObjectHideFlags: 0

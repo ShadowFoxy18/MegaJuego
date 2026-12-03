@@ -51,7 +51,7 @@ public class PlazaUI : MonoBehaviour
     {
         if (withWolf && interactAction != null && interactAction.WasPressedThisFrame())
         {
-            Debug.Log("Esta listo para cambiar de scena");
+            SceneManager.LoadScene(Dungeon);
         }
     }
 

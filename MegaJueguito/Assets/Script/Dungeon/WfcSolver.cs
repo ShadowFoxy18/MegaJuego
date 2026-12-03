@@ -84,6 +84,11 @@ public class WfcSolver
             error = "El ancho y el alto de la cuadrícula deben ser mayores que cero.";
             return false;
         }
+        if (width * height < 2)
+        {
+            error = "La cuadrícula necesita al menos dos celdas para separar inicio y sala final.";
+            return false;
+        }
 
         if (maxAttempts <= 0)
         {
@@ -110,15 +115,22 @@ public class WfcSolver
             error = "El catálogo no contiene ninguna pieza marcada como inicio.";
             return false;
         }
+        bool hasEndOption = options.Exists(option => !option.IsEmpty && option.CanBeEnd);
+        if (!hasEndOption)
+        {
+            error = "El catálogo no contiene ninguna pieza marcada como sala final.";
+            return false;
+        }
 
         string lastFailure = "No se encontró una solución.";
         for (int attempt = 1; attempt <= maxAttempts; attempt++)
         {
-            List<WfcRoomOption>[,] wave = CreateInitialWave();
+            Vector2Int endPosition = ChooseEndPosition();
+            List<WfcRoomOption>[,] wave = CreateInitialWave(endPosition);
             if (wave == null)
             {
-                error = "No hay opciones compatibles con los bordes o la posición inicial.";
-                return false;
+                lastFailure = "No hay opciones compatibles con los bordes, el inicio o la posición final elegida.";
+                continue;
             }
 
             if (!Propagate(wave, AllPositions()))
@@ -145,11 +157,29 @@ public class WfcSolver
 
             WfcRoomOption[,] collapsed = CopyCollapsedWave(wave);
             int removedRooms = RemoveUnreachableRooms(collapsed);
-            Vector2Int endPosition = FindFarthestRoom(collapsed, out int endDistance);
+            if (collapsed[endPosition.x, endPosition.y].IsEmpty ||
+                !collapsed[endPosition.x, endPosition.y].CanBeEnd)
+            {
+                lastFailure = "La sala final quedó desconectada del inicio.";
+                continue;
+            }
+
+            int[,] distances = FindDistancesFromStart(collapsed);
+            int endDistance = distances[endPosition.x, endPosition.y];
+            int farthestDistance = 0;
+            for (int x = 0; x < width; x++)
+            for (int y = 0; y < height; y++)
+                farthestDistance = Math.Max(farthestDistance, distances[x, y]);
+
+            if (endDistance != farthestDistance)
+            {
+                lastFailure = "La sala final no quedó como la más alejada del inicio.";
+                continue;
+            }
 
             if (endDistance < minDistanceFromStartToEnd || endDistance > maxDistanceFromStartToEnd)
             {
-                lastFailure = "La sala más lejana quedó a " + endDistance +
+                lastFailure = "La sala final quedó a " + endDistance +
                               " puerta(s) del inicio; se requiere una distancia entre " +
                               minDistanceFromStartToEnd + " y " + maxDistanceFromStartToEnd + ".";
                 continue;
@@ -165,7 +195,19 @@ public class WfcSolver
         return false;
     }
 
-    private List<WfcRoomOption>[,] CreateInitialWave()
+    private Vector2Int ChooseEndPosition()
+    {
+        Vector2Int position;
+        do
+        {
+            position = new Vector2Int(random.Next(width), random.Next(height));
+        }
+        while (position == startPosition && width * height > 1);
+
+        return position;
+    }
+
+    private List<WfcRoomOption>[,] CreateInitialWave(Vector2Int endPosition)
     {
         List<WfcRoomOption>[,] wave = new List<WfcRoomOption>[width, height];
 
@@ -177,6 +219,10 @@ public class WfcSolver
                 List<WfcRoomOption> domain = new List<WfcRoomOption>();
                 foreach (WfcRoomOption option in options)
                 {
+                    // Reserve end variants for one chosen cell. The selected
+                    // prefab's own door mask then constrains its neighbors.
+                    if (position == endPosition && !option.CanBeEnd) continue;
+                    if (position != endPosition && option.CanBeEnd) continue;
                     if (CanFaceOutside(position, option.OpenSides)) continue;
                     if (position == startPosition && (option.IsEmpty || !option.CanBeStart)) continue;
                     domain.Add(option);
@@ -334,11 +380,8 @@ public class WfcSolver
         return removedCount;
     }
 
-    /// <summary>
-    /// Busca la sala con mayor distancia de puertas desde el inicio. Esa celda
-    /// se considera el final lógico de la mazmorra, aunque no use un prefab especial.
-    /// </summary>
-    private Vector2Int FindFarthestRoom(WfcRoomOption[,] cells, out int farthestDistance)
+    /// <summary>Calculates shortest door-path distances from the start to every room.</summary>
+    private int[,] FindDistancesFromStart(WfcRoomOption[,] cells)
     {
         int[,] distances = new int[width, height];
         for (int x = 0; x < width; x++)
@@ -356,6 +399,7 @@ public class WfcSolver
             {
                 Vector2Int neighbor = current + Directions[direction];
                 if (!IsInside(neighbor) || distances[neighbor.x, neighbor.y] >= 0) continue;
+                if (cells[neighbor.x, neighbor.y].IsEmpty) continue;
 
                 bool currentHasDoor = HasDoor(cells[current.x, current.y].OpenSides, SideForDirection[direction]);
                 bool neighborHasDoor = HasDoor(cells[neighbor.x, neighbor.y].OpenSides, OppositeSide[direction]);
@@ -366,19 +410,7 @@ public class WfcSolver
             }
         }
 
-        Vector2Int farthestRoom = startPosition;
-        farthestDistance = 0;
-        for (int x = 0; x < width; x++)
-        {
-            for (int y = 0; y < height; y++)
-            {
-                if (distances[x, y] <= farthestDistance) continue;
-                farthestDistance = distances[x, y];
-                farthestRoom = new Vector2Int(x, y);
-            }
-        }
-
-        return farthestRoom;
+        return distances;
     }
 
     private bool CanFaceOutside(Vector2Int position, List<TeleportOrientation> sides)

@@ -28,6 +28,11 @@ public class InteractionSensor2D : MonoBehaviour
     private readonly Dictionary<Collider2D, GameObject> blockedColliders = new Dictionary<Collider2D, GameObject>();
     private readonly Dictionary<GameObject, int> blockedColliderCounts = new Dictionary<GameObject, int>();
 
+    public void AddActorEnteredListener(UnityAction<GameObject> listener) { onActorEntered.AddListener(listener); }
+    public void RemoveActorEnteredListener(UnityAction<GameObject> listener) { onActorEntered.RemoveListener(listener); }
+    public void AddActorExitedListener(UnityAction<GameObject> listener) { onActorExited.AddListener(listener); }
+    public void RemoveActorExitedListener(UnityAction<GameObject> listener) { onActorExited.RemoveListener(listener); }
+
     private void Awake()
     {
         Collider2D area = GetComponent<Collider2D>();

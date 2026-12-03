@@ -7,10 +7,12 @@ public class WfcRoomPiece
 {
     [SerializeField] private List<GameObject> prefabs = new List<GameObject>();
     [SerializeField] private bool canBeStart;
+    [SerializeField] private bool canBeEnd;
     [SerializeField, Min(0.001f)] private float weight = 1f;
 
     public IReadOnlyList<GameObject> Prefabs { get { return prefabs; } }
     public bool CanBeStart { get { return canBeStart; } }
+    public bool CanBeEnd { get { return canBeEnd; } }
     public float Weight { get { return Mathf.Max(0.001f, weight); } }
 }
 
@@ -23,6 +25,7 @@ public class WfcRoomOption
     public List<TeleportOrientation> OpenSides { get; private set; }
     public float Weight { get; private set; }
     public bool CanBeStart { get { return Source != null && Source.CanBeStart; } }
+    public bool CanBeEnd { get { return Source != null && Source.CanBeEnd; } }
     public bool IsEmpty { get { return Prefab == null; } }
 
     public WfcRoomOption(WfcRoomPiece source, GameObject prefab, string pieceName,
@@ -80,6 +83,7 @@ public class WfcRoomCatalog : MonoBehaviour
     {
         List<string> errors = new List<string>();
         bool foundStartPiece = false;
+        bool foundEndPiece = false;
         if (roomPieces.Count == 0) errors.Add("Añade familias de salas al catálogo.");
 
         foreach (WfcRoomPiece piece in roomPieces)
@@ -125,10 +129,12 @@ public class WfcRoomCatalog : MonoBehaviour
                     errors.Add("Las variantes de una familia deben tener las mismas orientaciones de TP.");
 
                 if (piece.CanBeStart) foundStartPiece = true;
+                if (piece.CanBeEnd) foundEndPiece = true;
             }
         }
 
         if (!foundStartPiece) errors.Add("Al menos una familia debe permitir ser sala inicial.");
+        if (!foundEndPiece) errors.Add("Al menos una familia debe permitir ser sala final.");
         return errors;
     }
 
@@ -206,6 +212,7 @@ public class WfcRoomCatalog : MonoBehaviour
         Debug.Log("WFC catalog valid. Found " + options.Count + " prefab variants:", this);
         foreach (WfcRoomOption option in options)
             Debug.Log(option.PieceName + " | doors: " + string.Join(", ", option.OpenSides) +
-                      " | weight: " + option.Weight + " | start: " + option.CanBeStart, this);
+                      " | weight: " + option.Weight + " | start: " + option.CanBeStart +
+                      " | end: " + option.CanBeEnd, this);
     }
 }
