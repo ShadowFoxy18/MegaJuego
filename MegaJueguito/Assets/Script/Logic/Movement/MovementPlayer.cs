@@ -11,6 +11,12 @@ public class MovementPlayer : MovementBehavior
     private Vector2 moveInput;
     private Rigidbody2D movementBody;
 
+    /// <summary>Current directional input, exposed for character animation.</summary>
+    public Vector2 CurrentMoveInput
+    {
+        get { return enabled ? moveInput : Vector2.zero; }
+    }
+
     private void Awake()
     {
         if (inputActions == null)

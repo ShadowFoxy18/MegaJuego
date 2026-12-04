@@ -332,60 +332,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41f18a6a9b73416399f662e9943142c7, type: 3}
   m_Name: Animation2DCharacter
   m_EditorClassIdentifier:
-  spriteRenderer: {fileID: 4610113094207450685}
-  movementTarget: {fileID: 9070328106950459779}
-  frontSprite: {fileID: 975445990, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  backSprite: {fileID: 951139518, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  leftSprite: {fileID: -1313432145, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  rightSprite: {fileID: -902267678, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  frontWalkFrames:
-  - {fileID: 975445990, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  - {fileID: 157927075, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  - {fileID: 1655687378, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  - {fileID: 1128537801, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  - {fileID: 196726400, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  - {fileID: -1105742767, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  - {fileID: -1404455163, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  - {fileID: -1662932073, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  - {fileID: 1339685200, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  - {fileID: 1442476722, guid: eca3ec152ff418c41a454601a0088207, type: 3}
-  backWalkFrames:
-  - {fileID: 951139518, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  - {fileID: -1479321842, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  - {fileID: 1828156180, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  - {fileID: -362877276, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  - {fileID: 852806992, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  - {fileID: 1425885823, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  - {fileID: 1602753924, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  - {fileID: 803301079, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  - {fileID: 2032398125, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  - {fileID: -1320603115, guid: 001839f19395dcd4eb104f1d2777d30a, type: 3}
-  leftWalkFrames:
-  - {fileID: -1313432145, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  - {fileID: 1600340006, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  - {fileID: -2076367632, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  - {fileID: -2055180287, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  - {fileID: 1090235564, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  - {fileID: 1251313197, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  - {fileID: -98408460, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  - {fileID: 1404501710, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  - {fileID: -2013468438, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  - {fileID: -1398308412, guid: 93229a1ee6e24d24eaf665e064bc4698, type: 3}
-  rightWalkFrames:
-  - {fileID: -902267678, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  - {fileID: 2083131668, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  - {fileID: -778767773, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  - {fileID: 682554925, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  - {fileID: -868886326, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  - {fileID: -29705133, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  - {fileID: -336589331, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  - {fileID: -1543143068, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  - {fileID: 389465816, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  - {fileID: -1949207482, guid: e84d2144612dedf4b8380fb250be4fc5, type: 3}
-  walkFramesPerSecond: 8
-  movementPlane: 0
-  movementThreshold: 0.02
-  axisPriority: 1.15
+  animator: {fileID: 0}
+  movementSource: {fileID: 7152196637266392194}
+  frontTrigger: Frente
+  backTrigger: Espalda
+  rightTrigger: LadoD
+  leftTrigger: LadoI
+  idleTrigger: Idle
+  inputThreshold: 0.1
+  verticalAxisPriority: 1.15
 --- !u!1 &1268891956322042667
 GameObject:
   m_ObjectHideFlags: 0
