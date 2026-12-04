@@ -161,7 +161,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0
-  far clip plane: 0.01
+  far clip plane: 0.76
   field of view: 60
   orthographic: 1
   orthographic size: 3.16
@@ -243,6 +243,7 @@ GameObject:
   - component: {fileID: 4763041482653727257}
   - component: {fileID: 4610113094207450685}
   - component: {fileID: 7624081157039131081}
+  - component: {fileID: 8365690404114117698}
   m_Layer: 0
   m_Name: MAGA3
   m_TagString: Untagged
@@ -331,16 +332,31 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 41f18a6a9b73416399f662e9943142c7, type: 3}
   m_Name: Animation2DCharacter
-  m_EditorClassIdentifier:
-  animator: {fileID: 0}
-  movementSource: {fileID: 7152196637266392194}
-  frontTrigger: Frente
-  backTrigger: Espalda
-  rightTrigger: LadoD
-  leftTrigger: LadoI
-  idleTrigger: Idle
-  inputThreshold: 0.1
-  verticalAxisPriority: 1.15
+  m_EditorClassIdentifier: 
+  movementScript: {fileID: 7152196637266392194}
+  animatorController: {fileID: 9100000, guid: 02b3b50233a976244b47b299b21517e8, type: 2}
+--- !u!95 &8365690404114117698
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1027705872472503214}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 02b3b50233a976244b47b299b21517e8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1268891956322042667
 GameObject:
   m_ObjectHideFlags: 0
