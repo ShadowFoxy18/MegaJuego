@@ -335,6 +335,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   movementScript: {fileID: 7152196637266392194}
   animatorController: {fileID: 9100000, guid: 02b3b50233a976244b47b299b21517e8, type: 2}
+  frontIdleAnimation: {fileID: 7400000, guid: 24ef426035522724da09973622026860, type: 2}
+  rightIdleAnimation: {fileID: 7400000, guid: 48fd12d88824b404dac8678d69908c51, type: 2}
+  leftIdleAnimation: {fileID: 7400000, guid: 36a7962dd80f0bc4480085e484d263cb, type: 2}
+  backIdleAnimation: {fileID: 7400000, guid: a41c0a5988fe05942ac5fe682cdb58ed, type: 2}
+  frontMovementAnimation: {fileID: 7400000, guid: 021ecab63ac788b4abb4af0fc86a432b, type: 2}
+  rightMovementAnimation: {fileID: 7400000, guid: 289cb59fa5e167442a7e057d6ee83005, type: 2}
+  leftMovementAnimation: {fileID: 7400000, guid: 27abb5ecd408c664aa257f210f88aca7, type: 2}
+  backMovementAnimation: {fileID: 7400000, guid: 6e52c617dea36734eb698bf0e8865f6f, type: 2}
 --- !u!95 &8365690404114117698
 Animator:
   serializedVersion: 7

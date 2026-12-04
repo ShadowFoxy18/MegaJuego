@@ -21,6 +21,18 @@ public class Animation2DCharacter : MonoBehaviour
     [Tooltip("Controller que contiene los triggers Frente, Espalda, LadoD, LadoI e Idle.")]
     [SerializeField] private RuntimeAnimatorController animatorController;
 
+    [Header("Animaciones Idle")]
+    [SerializeField] private AnimationClip frontIdleAnimation;
+    [SerializeField] private AnimationClip rightIdleAnimation;
+    [SerializeField] private AnimationClip leftIdleAnimation;
+    [SerializeField] private AnimationClip backIdleAnimation;
+
+    [Header("Animaciones de movimiento")]
+    [SerializeField] private AnimationClip frontMovementAnimation;
+    [SerializeField] private AnimationClip rightMovementAnimation;
+    [SerializeField] private AnimationClip leftMovementAnimation;
+    [SerializeField] private AnimationClip backMovementAnimation;
+
     private bool wasMoving;
     private string activeDirectionTrigger;
     private Animator animator;
