@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -11,7 +12,7 @@ public class PlazaUI : MonoBehaviour
     [SerializeField]
     InputActionAsset playerInputActions;
 
-    bool withWolf;
+    private readonly HashSet<Collider> playerCollidersInRange = new HashSet<Collider>();
     InputAction interactAction;
 
     private void Awake()
@@ -36,20 +37,21 @@ public class PlazaUI : MonoBehaviour
         interactAction?.Enable();
     }
 
+    private void Start()
+    {
+        SetPromptVisible(false);
+    }
+
     private void OnDisable()
     {
+        playerCollidersInRange.Clear();
+        SetPromptVisible(false);
         interactAction?.Disable();
     }
 
-    void Start()
+    private void Update()
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        if (withWolf && interactAction != null && interactAction.WasPressedThisFrame())
+        if (playerCollidersInRange.Count > 0 && interactAction != null && interactAction.WasPressedThisFrame())
         {
             SceneManager.LoadScene(Dungeon);
         }
@@ -57,11 +59,34 @@ public class PlazaUI : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
-        {
-            eButton.SetActive(true);
-            withWolf = true;
-        }
+        Collider playerCollider = GetPlayerCollider(collision.collider);
+        if (playerCollider == null) return;
+
+        playerCollidersInRange.Add(playerCollider);
+        SetPromptVisible(true);
     }
 
+    private void OnCollisionExit(Collision collision)
+    {
+        Collider playerCollider = GetPlayerCollider(collision.collider);
+        if (playerCollider == null) return;
+
+        playerCollidersInRange.Remove(playerCollider);
+        SetPromptVisible(playerCollidersInRange.Count > 0);
+    }
+
+    private static Collider GetPlayerCollider(Collider collider)
+    {
+        for (Transform current = collider.transform; current != null; current = current.parent)
+            if (current.CompareTag("Player"))
+                return collider;
+
+        return null;
+    }
+
+    private void SetPromptVisible(bool visible)
+    {
+        if (eButton != null && eButton.activeSelf != visible)
+            eButton.SetActive(visible);
+    }
 }
