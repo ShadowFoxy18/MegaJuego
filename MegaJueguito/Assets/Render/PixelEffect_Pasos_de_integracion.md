@@ -1,34 +1,36 @@
-# PixelEffect: integración y pasos pendientes
+# Render pixel art: estado e integración
 
-## Objetivo
+## Configuración actual de Plaza
 
-Añadir un contorno por diferencias de profundidad al render 3D del juego, conservando el aspecto pixel art. La prueba se ha integrado primero en Plaza.
+- La cámara de Plaza renderiza a `Assets/Render/Pixel3D_Plaza.renderTexture`, con resolución 640 × 360 y filtro Point. El `RawImage` del Canvas muestra esa textura.
+- La cámara usa `PC_Plaza_Renderer`, el renderer dedicado de `Assets/Settings/PC_Plaza_Renderer.asset`. El pipeline está en `Assets/Settings/PC_RPAsset.asset`.
+- El renderer dedicado ejecuta `Pixel Grid Plaza` después del postprocesado mediante `Assets/Render/PixelGrid_Plaza.mat` y `Assets/Render/PixelGrid_Plaza.shader`. El shader integra la cuadrícula de píxel y el contorno negro por profundidad en el mismo pase.
+- La feature de contorno del renderer general `PC_Renderer` está desactivada. Ese renderer se comparte con otras escenas y no debe recibir el efecto de Plaza por accidente.
+- Se conserva la configuración propia de Plaza: SMAA en la cámara (pendiente de guardar en la escena) y perfil local de volumen asignado a `Box Volume`.
+- Los ajustes actuales del material del contorno y del renderer de Plaza se dejan como están; son parámetros visuales iterables desde el Inspector.
+- `Assets/Editor/PlazaDepthOutlineSetup.cs` contiene solo una entrada de menú obsoleta informativa. No crea, borra ni reasigna assets.
 
-## Estado de la prueba en Plaza (5 de diciembre de 2026)
+## Orden de responsabilidades
 
-- Se añadió `PixelDepthOutline.shader`, un shader HLSL de pantalla completa para URP 17. Toma el color de cámara (`_BlitTexture`), consulta la textura de profundidad de escena y dibuja un contorno configurable.
-- Se creó `PixelDepthOutline.mat`, que permite ajustar el color, el umbral de profundidad, la intensidad y el grosor.
-- Se agregó **Full Screen Pass Renderer Feature** a `PC_Renderer`, después del postprocesado, con requisitos de color y profundidad. La feature SSAO existente se conserva.
-- Plaza usa la cámara que renderiza a `Pixel3D_Plaza` (256×144, filtro Point), una textura propia para que los ajustes visuales de esta escena no alteren otras cámaras. El contorno se aplica al render de esa cámara antes de mostrarse en pantalla.
-- Valores iniciales probados: color negro, umbral `0.035`, intensidad `0.7`, grosor `1` píxel. El umbral inicial de `0.012` marcaba demasiados píxeles en el suelo y creaba manchas oscuras; `0.035` da un resultado más contenido.
-- La prueba se vio en Unity Play Mode en Windows. No se midió todavía el rendimiento en builds ni dispositivos móviles.
-- `PC_Renderer` es compartido: el efecto también se aplicará a las cámaras de otras escenas que lo usen. `Mobile_Renderer` no se modificó.
-- `PixelEffect.shadergraph` y `Render material.mat` permanecen como estaban. El nuevo pase usa el shader HLSL, no el Shader Graph antiguo.
+1. **Captura de escena:** cámara, culling, profundidad y Render Texture `Pixel3D_Plaza`.
+2. **Estética base:** iluminación, fog y skybox de Plaza.
+3. **Postprocesado de volumen:** perfil local `Box Volume Profile.asset` (DOF, color, bloom y demás efectos).
+4. **Estilo pixel art y contorno:** resolución/filtro de la Render Texture y Full Screen Pass del `PC_Plaza_Renderer`.
+5. **Presentación:** `RawImage` y Canvas.
 
-## Próximos pasos
+Al diagnosticar parpadeos, probar temporalmente una capa cada vez. TAA, la resolución baja, el contorno basado en profundidad, los bloques por distancia y los cambios de LOD pueden producir artefactos que se confunden entre sí.
 
-1. Revisar Plaza desde varias posiciones y distancias, prestando atención a siluetas, suelo, transparencias, objetos cercanos/lejanos y movimiento de cámara.
-2. Decidir si el contorno debe usarse en todas las escenas de PC. Si debe ser exclusivo de Plaza, crear y asignar un renderer dedicado; la cámara deberá seleccionar correctamente esa entrada del `PC_RPAsset`.
-3. Si se quiere aplicar el efecto en Dungeon o CombatZone, revisar primero qué renderer usa cada cámara y comparar sus respectivas Render Textures (`PixelDungeon`, 512×288, y `Pixel3D`, 192×108).
-4. Si el efecto se quiere en móvil, configurar `Mobile_Renderer`, solicitar profundidad allí y medir el coste en un dispositivo real antes de adoptarlo.
-5. Revisar el aviso de compatibilidad con SRP Batcher del shader en el siguiente pase técnico; no impidió que la prueba se renderizara.
+## Próximas comprobaciones
 
-## Criterio para darlo por terminado
+1. Comparar cámara quieta y movimiento lateral con el renderer de Plaza y el material dedicados; observar siluetas, edificios lejanos, suelo y personaje.
+2. Para aislar el contorno, desactivar `Activar contorno` en el material `PixelGrid_Plaza` y comparar. No ejecutar la herramienta de menú obsoleta.
+3. Confirmar SMAA en la cámara y guardar la escena; después revisar el movimiento lateral para detectar el shimmer que el antialiasing espacial no elimina.
+4. Mantener el contorno fuera de `PC_Renderer` hasta decidir y validar su uso global.
+5. Revisar rendimiento en una build y en las plataformas objetivo antes de adoptar el efecto fuera de Plaza.
 
-- El efecto dibuja contornos en discontinuidades de profundidad sin oscurecer superficies planas.
-- Se conserva la resolución y el filtro Point de las Render Textures.
-- Se valida en todas las escenas y plataformas objetivo, incluida la interfaz que se compone sobre la imagen de cámara.
-- El coste se mide en las plataformas donde se vaya a usar.
+## Assets antiguos
+
+`PixelEffect.shadergraph`, `Render material.mat`, las variantes antiguas del skybox y las texturas que no estén referenciadas pueden ser prototipos. No se eliminan automáticamente: comprobar referencias de escenas, materiales, prefabs y renderer antes de borrarlos.
 
 ## Referencias oficiales de Unity 6
 

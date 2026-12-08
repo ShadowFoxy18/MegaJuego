@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: PixelDepthOutline_Plaza
+  m_Shader: {fileID: 4800000, guid: 61f58099d9b44060bd6307c6396e6308, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _ColorLevels: 50.6
+    - _Contrast: 0.996
+    - _DepthThreshold: 0.0254
+    - _DistanceBlend: 15.9
+    - _FarColorLevels: 36.3
+    - _FarDistance: 126
+    - _FarPixelSize: 1.5
+    - _MidColorLevels: 19.4
+    - _MidPixelSize: 2.98
+    - _NearDistance: 23.9
+    - _NearPixelSize: 4
+    - _OutlineStrength: 0.479
+    - _OutlineThickness: 1.65
+    - _PixelLodEnabled: 1
+    - _Saturation: 1
+    m_Colors:
+    - _EdgeColor: {r: 0, g: 0, b: 0, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

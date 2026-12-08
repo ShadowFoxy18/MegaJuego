@@ -7,12 +7,13 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: PixelDepthOutline
-  m_Shader: {fileID: 4800000, guid: 61f58099d9b44060bd6307c6396e6308, type: 3}
+  m_Name: PixelGrid_Plaza
+  m_Shader: {fileID: 4800000, guid: 721d4a91c61e49c48b76e0a99880927d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _OUTLINEENABLED_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -25,13 +26,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _DepthThreshold: 0.035
-    - _Contrast: 1.08
-    - _Saturation: 1.1
-    - _ColorLevels: 48
-    - _OutlineStrength: 0.7
-    - _OutlineThickness: 1
+    - _OutlineEnabled: 1
+    - _OutlineFadeEnd: 120
+    - _OutlineFadeStart: 100
+    - _OutlineStrength: 0.757
+    - _OutlineThickness: 2
+    - _OutlineThreshold: 0.077
+    - _PixelBlockSize: 2
     m_Colors:
-    - _EdgeColor: {r: 0, g: 0, b: 0, a: 1}
+    - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Movimiento 3D básico relativo a la orientación local del objeto objetivo.
-/// El objeto y la velocidad se configuran en Inspector; la acción usa Player.inputactions.
+/// Movimiento 3D relativo a la orientación del personaje.
+/// La cámara controla el giro del personaje; este componente solo procesa movimiento.
 /// </summary>
 public class Movimiento3D : MonoBehaviour
 {
@@ -13,15 +13,11 @@ public class Movimiento3D : MonoBehaviour
 
     [Header("Controles")]
     [SerializeField] private InputActionAsset inputActions;
-    [SerializeField, Min(0f)] private float rotationSensitivity = 0.15f;
     private const string MoveActionPath = "DungeonMovement/Movement";
-    private const string LookActionPath = "DungeonMovement/Look";
 
     private InputAction moveAction;
-    private InputAction lookAction;
     private Rigidbody targetRigidbody;
     private Vector2 moveInput;
-    private float pendingYaw;
 
     private void Awake()
     {
@@ -49,42 +45,28 @@ public class Movimiento3D : MonoBehaviour
             return;
         }
 
-        lookAction = inputActions.FindAction(LookActionPath, throwIfNotFound: false);
-        if (lookAction == null)
-        {
-            Debug.LogError("No se encontró la acción '" + LookActionPath + "' en Input Actions.", this);
-            enabled = false;
-        }
     }
 
     private void OnEnable()
     {
         moveAction?.Enable();
-        lookAction?.Enable();
     }
 
     private void OnDisable()
     {
         moveAction?.Disable();
-        lookAction?.Disable();
     }
 
     private void Update()
     {
         if (moveAction != null)
             moveInput = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
-
-        if (lookAction != null)
-            pendingYaw += lookAction.ReadValue<Vector2>().x * rotationSensitivity;
     }
 
     private void FixedUpdate()
     {
         if (movementTarget == null)
             return;
-
-        float yawThisStep = pendingYaw;
-        pendingYaw = 0f;
 
         // En esta escena el avance del personaje es su eje X local: W/S avanzan,
         // mientras A/D se desplazan por el eje local Z, invertido para coincidir
@@ -93,13 +75,7 @@ public class Movimiento3D : MonoBehaviour
         Quaternion targetRotation = movementTarget.rotation;
         if (targetRigidbody != null)
         {
-            targetRotation = targetRigidbody.rotation * Quaternion.Euler(0f, yawThisStep, 0f);
-            targetRigidbody.MoveRotation(targetRotation);
-        }
-        else if (yawThisStep != 0f)
-        {
-            movementTarget.Rotate(0f, yawThisStep, 0f, Space.Self);
-            targetRotation = movementTarget.rotation;
+            targetRotation = targetRigidbody.rotation;
         }
 
         Vector3 direction = targetRotation * localDirection;
