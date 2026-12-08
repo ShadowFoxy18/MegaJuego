@@ -36,42 +36,100 @@ public class RoomConnectionSupervisor : MonoBehaviour
     /// <summary>Links active doorway TPs between occupied neighboring WFC cells.</summary>
     public static void ConnectGeneratedGrid(RoomInfo[,] generatedRooms, UnityEngine.Object logContext = null)
     {
+        List<string> errors;
+        int linkedPairs;
+        if (!TryConnectGeneratedGrid(generatedRooms, out errors, out linkedPairs, logContext))
+        {
+            foreach (string error in errors) Debug.LogError("WFC: " + error, logContext);
+            return;
+        }
+
+        Debug.Log("Conexiones WFC bidireccionales aplicadas: " + linkedPairs + ".", logContext);
+    }
+
+    /// <summary>
+    /// Validates every required adjacent link before assigning any destinations.
+    /// Returns false without partial links when the room grid is inconsistent.
+    /// </summary>
+    public static bool TryConnectGeneratedGrid(RoomInfo[,] generatedRooms,
+        out List<string> errors, out int linkedPairs, UnityEngine.Object logContext = null)
+    {
+        errors = new List<string>();
+        linkedPairs = 0;
+        if (generatedRooms == null)
+        {
+            errors.Add("No se recibió la cuadrícula de salas construidas.");
+            return false;
+        }
+
+        List<GeneratedConnection> connections = new List<GeneratedConnection>();
         int width = generatedRooms.GetLength(0);
         int height = generatedRooms.GetLength(1);
-        int linkedPairs = 0;
 
         for (int x = 0; x < width; x++)
         for (int y = 0; y < height; y++)
         {
             RoomInfo room = generatedRooms[x, y];
             if (room == null) continue;
-            if (x + 1 < width && generatedRooms[x + 1, y] != null &&
-                LinkPair(room, TeleportOrientation.East, generatedRooms[x + 1, y], TeleportOrientation.West))
-                linkedPairs++;
-            if (y + 1 < height && generatedRooms[x, y + 1] != null &&
-                LinkPair(room, TeleportOrientation.North, generatedRooms[x, y + 1], TeleportOrientation.South))
-                linkedPairs++;
+            if (x + 1 < width && generatedRooms[x + 1, y] != null)
+                ValidateGeneratedPair(room, TeleportOrientation.East,
+                    generatedRooms[x + 1, y], TeleportOrientation.West, connections, errors);
+            if (y + 1 < height && generatedRooms[x, y + 1] != null)
+                ValidateGeneratedPair(room, TeleportOrientation.North,
+                    generatedRooms[x, y + 1], TeleportOrientation.South, connections, errors);
         }
 
-        Debug.Log("Conexiones WFC bidireccionales aplicadas: " + linkedPairs + ".", logContext);
+        if (errors.Count > 0) return false;
+
+        foreach (GeneratedConnection connection in connections)
+        {
+            connection.PortalA.SetDestination(connection.PortalB.transform, connection.SensorB);
+            connection.PortalB.SetDestination(connection.PortalA.transform, connection.SensorA);
+        }
+
+        linkedPairs = connections.Count;
+        return true;
     }
 
-    private static bool LinkPair(RoomInfo a, TeleportOrientation sideA, RoomInfo b, TeleportOrientation sideB)
+    private static void ValidateGeneratedPair(RoomInfo a, TeleportOrientation sideA,
+        RoomInfo b, TeleportOrientation sideB, List<GeneratedConnection> connections, List<string> errors)
     {
         bool hasA = a.TryGetTeleport(sideA, out RoomTeleport portalA);
         bool hasB = b.TryGetTeleport(sideB, out RoomTeleport portalB);
-        if (!hasA && !hasB) return false;
+        if (!hasA && !hasB) return;
         if (!hasA || !hasB)
         {
-            Debug.LogError("Puertas incompatibles entre " + a.RoomName + " y " + b.RoomName + ".");
-            return false;
+            errors.Add("Puertas incompatibles entre " + a.RoomName + " (" + sideA + ") y " +
+                       b.RoomName + " (" + sideB + ").");
+            return;
         }
 
         InteractionSensor2D sensorA = portalA.FindInteractionSensor();
         InteractionSensor2D sensorB = portalB.FindInteractionSensor();
-        portalA.SetDestination(portalB.transform, sensorB);
-        portalB.SetDestination(portalA.transform, sensorA);
-        return true;
+        if (sensorA == null || sensorB == null)
+        {
+            errors.Add("Falta InteractionSensor2D en la conexión entre " + a.RoomName + " y " + b.RoomName + ".");
+            return;
+        }
+
+        connections.Add(new GeneratedConnection(portalA, sensorA, portalB, sensorB));
+    }
+
+    private sealed class GeneratedConnection
+    {
+        public readonly RoomTeleport PortalA;
+        public readonly InteractionSensor2D SensorA;
+        public readonly RoomTeleport PortalB;
+        public readonly InteractionSensor2D SensorB;
+
+        public GeneratedConnection(RoomTeleport portalA, InteractionSensor2D sensorA,
+            RoomTeleport portalB, InteractionSensor2D sensorB)
+        {
+            PortalA = portalA;
+            SensorA = sensorA;
+            PortalB = portalB;
+            SensorB = sensorB;
+        }
     }
 
     private void Awake()

@@ -82,6 +82,11 @@ public class RoomTeleport : MonoBehaviour
             return;
         }
 
+        TeleportContactState contactState = actor.GetComponent<TeleportContactState>();
+        InteractionSensor2D sourceSensor = FindInteractionSensor();
+        if (contactState == null || sourceSensor == null || !contactState.IsInside(sourceSensor))
+            return;
+
         if (destination == null)
         {
             Debug.LogWarning("Asigna el punto de destino en el Inspector.", this);
@@ -126,8 +131,16 @@ public class RoomTeleport : MonoBehaviour
         yield return GlobalTpObjs.Instance.OscurecerYEsperar();
 
         // Evita que el sensor de llegada ofrezca inmediatamente el teletransporte de vuelta.
-        if (destinationInteractionSensor != null)
-            destinationInteractionSensor.BlockActorUntilExit(actor);
+        InteractionSensor2D arrivalSensor = destinationInteractionSensor;
+        if (arrivalSensor == null)
+        {
+            RoomTeleport arrivalTeleport = FindDestinationTeleport();
+            if (arrivalTeleport != null)
+                arrivalSensor = arrivalTeleport.FindInteractionSensor();
+        }
+
+        if (arrivalSensor != null)
+            arrivalSensor.BlockActorUntilExit(actor);
 
         Rigidbody2D body = actor.GetComponent<Rigidbody2D>();
         Vector3 destinationPosition = GetArrivalPosition();

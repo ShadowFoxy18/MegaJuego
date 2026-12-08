@@ -133,9 +133,9 @@ public class WfcSolver
                 continue;
             }
 
-            if (!Propagate(wave, AllPositions()))
+            if (!PropagateWithInstanceLimits(wave, AllPositions()))
             {
-                lastFailure = "Las reglas de puertas y paredes produjeron una contradicción.";
+                lastFailure = "Las puertas, paredes o límites máximos de aparición producen una contradicción.";
                 continue;
             }
 
@@ -145,10 +145,10 @@ public class WfcSolver
                 WfcRoomOption chosen = ChooseWeighted(wave[cell.x, cell.y]);
                 wave[cell.x, cell.y] = new List<WfcRoomOption> { chosen };
 
-                if (!Propagate(wave, new[] { cell }))
+                if (!PropagateWithInstanceLimits(wave, new[] { cell }))
                 {
                     contradiction = true;
-                    lastFailure = "Las reglas de puertas y paredes produjeron una contradicción.";
+                    lastFailure = "Las puertas, paredes o límites de aparición produjeron una contradicción.";
                     break;
                 }
             }
@@ -195,6 +195,78 @@ public class WfcSolver
         return false;
     }
 
+    /// <summary>
+    /// Removes a room family from all unresolved cells once its configured
+    /// maximum has been forced by collapsed cells. A maximum of zero is unlimited.
+    /// </summary>
+    private bool ApplyInstanceLimits(List<WfcRoomOption>[,] wave)
+    {
+        Dictionary<WfcRoomPiece, int> fixedCounts = new Dictionary<WfcRoomPiece, int>();
+
+        for (int x = 0; x < width; x++)
+        for (int y = 0; y < height; y++)
+        {
+            List<WfcRoomOption> domain = wave[x, y];
+            if (domain.Count != 1 || domain[0].Source == null || domain[0].MaxInstances <= 0)
+                continue;
+
+            WfcRoomPiece source = domain[0].Source;
+            fixedCounts.TryGetValue(source, out int count);
+            count++;
+            if (count > domain[0].MaxInstances)
+                return false;
+            fixedCounts[source] = count;
+        }
+
+        for (int x = 0; x < width; x++)
+        for (int y = 0; y < height; y++)
+        {
+            List<WfcRoomOption> domain = wave[x, y];
+            if (domain.Count <= 1) continue;
+
+            for (int i = domain.Count - 1; i >= 0; i--)
+            {
+                WfcRoomOption option = domain[i];
+                if (option.Source == null || option.MaxInstances <= 0) continue;
+
+                fixedCounts.TryGetValue(option.Source, out int count);
+                if (count >= option.MaxInstances)
+                    domain.RemoveAt(i);
+            }
+
+            if (domain.Count == 0)
+                return false;
+        }
+
+        return true;
+    }
+
+    private bool PropagateWithInstanceLimits(List<WfcRoomOption>[,] wave,
+        IEnumerable<Vector2Int> changedCells)
+    {
+        if (!Propagate(wave, changedCells))
+            return false;
+
+        while (true)
+        {
+            int countBefore = CountRemainingOptions(wave);
+            if (!ApplyInstanceLimits(wave) || !Propagate(wave, AllPositions()))
+                return false;
+
+            if (CountRemainingOptions(wave) == countBefore)
+                return true;
+        }
+    }
+
+    private int CountRemainingOptions(List<WfcRoomOption>[,] wave)
+    {
+        int count = 0;
+        for (int x = 0; x < width; x++)
+        for (int y = 0; y < height; y++)
+            count += wave[x, y].Count;
+        return count;
+    }
+
     private Vector2Int ChooseEndPosition()
     {
         Vector2Int position;
@@ -223,7 +295,7 @@ public class WfcSolver
                     // prefab's own door mask then constrains its neighbors.
                     if (position == endPosition && !option.CanBeEnd) continue;
                     if (position != endPosition && option.CanBeEnd) continue;
-                    if (CanFaceOutside(position, option.OpenSides)) continue;
+                    if (CanFaceOutside(position, option.OrientationMask)) continue;
                     if (position == startPosition && (option.IsEmpty || !option.CanBeStart)) continue;
                     domain.Add(option);
                 }
@@ -270,9 +342,9 @@ public class WfcSolver
     private static bool HasCompatibleSupport(List<WfcRoomOption> sourceDomain,
         WfcRoomOption neighborOption, TeleportOrientation sourceSide, TeleportOrientation neighborSide)
     {
-        bool neighborHasDoor = HasDoor(neighborOption.OpenSides, neighborSide);
+        bool neighborHasDoor = neighborOption.OrientationMask.HasDoor(neighborSide);
         foreach (WfcRoomOption sourceOption in sourceDomain)
-            if (HasDoor(sourceOption.OpenSides, sourceSide) == neighborHasDoor)
+            if (sourceOption.OrientationMask.HasDoor(sourceSide) == neighborHasDoor)
                 return true;
 
         return false;
@@ -355,8 +427,8 @@ public class WfcSolver
                 Vector2Int neighbor = current + Directions[direction];
                 if (!IsInside(neighbor) || visited[neighbor.x, neighbor.y]) continue;
 
-                bool currentHasDoor = HasDoor(cells[current.x, current.y].OpenSides, SideForDirection[direction]);
-                bool neighborHasDoor = HasDoor(cells[neighbor.x, neighbor.y].OpenSides, OppositeSide[direction]);
+                bool currentHasDoor = cells[current.x, current.y].OrientationMask.HasDoor(SideForDirection[direction]);
+                bool neighborHasDoor = cells[neighbor.x, neighbor.y].OrientationMask.HasDoor(OppositeSide[direction]);
                 if (currentHasDoor && neighborHasDoor)
                 {
                     visited[neighbor.x, neighbor.y] = true;
@@ -401,8 +473,8 @@ public class WfcSolver
                 if (!IsInside(neighbor) || distances[neighbor.x, neighbor.y] >= 0) continue;
                 if (cells[neighbor.x, neighbor.y].IsEmpty) continue;
 
-                bool currentHasDoor = HasDoor(cells[current.x, current.y].OpenSides, SideForDirection[direction]);
-                bool neighborHasDoor = HasDoor(cells[neighbor.x, neighbor.y].OpenSides, OppositeSide[direction]);
+                bool currentHasDoor = cells[current.x, current.y].OrientationMask.HasDoor(SideForDirection[direction]);
+                bool neighborHasDoor = cells[neighbor.x, neighbor.y].OrientationMask.HasDoor(OppositeSide[direction]);
                 if (!currentHasDoor || !neighborHasDoor) continue;
 
                 distances[neighbor.x, neighbor.y] = distances[current.x, current.y] + 1;
@@ -413,12 +485,12 @@ public class WfcSolver
         return distances;
     }
 
-    private bool CanFaceOutside(Vector2Int position, List<TeleportOrientation> sides)
+    private bool CanFaceOutside(Vector2Int position, WfcRoomOrientationMask sides)
     {
-        return (position.y == height - 1 && HasDoor(sides, TeleportOrientation.North)) ||
-               (position.x == width - 1 && HasDoor(sides, TeleportOrientation.East)) ||
-               (position.y == 0 && HasDoor(sides, TeleportOrientation.South)) ||
-               (position.x == 0 && HasDoor(sides, TeleportOrientation.West));
+        return (position.y == height - 1 && sides.HasDoor(TeleportOrientation.North)) ||
+               (position.x == width - 1 && sides.HasDoor(TeleportOrientation.East)) ||
+               (position.y == 0 && sides.HasDoor(TeleportOrientation.South)) ||
+               (position.x == 0 && sides.HasDoor(TeleportOrientation.West));
     }
 
     private IEnumerable<Vector2Int> AllPositions()
@@ -440,11 +512,6 @@ public class WfcSolver
     private bool IsInside(Vector2Int position)
     {
         return position.x >= 0 && position.y >= 0 && position.x < width && position.y < height;
-    }
-
-    private static bool HasDoor(List<TeleportOrientation> sides, TeleportOrientation side)
-    {
-        return sides != null && sides.Contains(side);
     }
 
     private WfcRoomOption[,] CopyCollapsedWave(List<WfcRoomOption>[,] wave)

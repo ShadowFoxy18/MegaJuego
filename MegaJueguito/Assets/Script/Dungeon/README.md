@@ -1,23 +1,83 @@
-# Dungeon generation with Wave Function Collapse
+# Dungeon: generación WFC
 
-We are rebuilding the generator with the **simple tiled model**: each grid cell becomes an empty cell or one room prefab. Neighboring room pieces must agree on their edge connectors.
+## Flujo activo en la escena
 
-## Step 1: room-piece catalog
+La escena `Dungeon` contiene el prefab `Dungeon Generator`, el jugador, la UI y un `Global Transition Fade`. Al iniciar Play Mode, `WfcDungeonGenerator.Start()` genera automáticamente el primer piso.
 
-`WfcRoomCatalog` stores room pieces in the Inspector. Each piece has a prefab, the sides with doors, whether it may be the start, and a weight. Pieces keep their authored orientation; a new orientation requires a separate prefab entry.
+1. `WfcRoomCatalog` reconoce las familias y prefabs y valida los datos.
+2. `WfcDungeonDirector` pasa las opciones y parámetros a `WfcSolver`, que elige inicio y final, propaga compatibilidad de puertas y paredes y valida conectividad y distancias.
+3. `WfcDungeonBuilder` construye las salas bajo un nodo temporal, refresca su `RoomInfo` y limpia destinos TP heredados.
+4. `WfcDungeonGenerator` pide a `RoomConnectionSupervisor` que valide y conecte los teletransportes contiguos (Este-Oeste y Norte-Sur). Solo después sustituye el piso anterior y coloca al jugador.
+5. La salida de la sala final escucha `DungeonMovement/Interact`. `GlobalTpObjs` cubre la pantalla, se genera un piso nuevo y `DungeonUI` actualiza el indicador.
 
-The empty cell is represented by `WfcRoomOption.Empty`: it has no prefab and four walls.
+## Reconocimiento del catálogo
 
-For the current prefabs, the initial catalog values will be:
+`WfcRoomCatalog.TryBuildOptions()` recorre el catálogo una vez, valida cada familia y devuelve las opciones que usan el solver y el constructor. Cada opción guarda una clave única basada en el nombre del prefab, una máscara booleana `[Norte, Este, Sur, Oeste]`, el prefab, el peso y las reglas de su familia. Los nombres repetidos reciben sufijos (`_2`, `_3`, ...).
 
-- `BasicExample`: door to the north; allowed as the start.
-- `BasicExample 2`: doors east and west.
+Las orientaciones se leen desde los `RoomTeleport` activos que registra `RoomInfo.GetActiveTeleports()`. Si Unity no resuelve los componentes heredados al consultar el asset, el catálogo inspecciona una instancia temporal del prefab y la destruye al terminar. Comprueba también el vínculo entre `RoomInfo` y `TpController`, que exista un único TP por orientación, que cada TP tenga `InteractionSensor2D`. Cada variante conserva su propia máscara, aunque difiera de las otras de su familia.
 
-## Planned stages
+`maxInstances = 0` significa sin límite. Un valor mayor limita el número total de salas de esa familia, sumando sus variantes. El solver aplica este tope durante la propagación. El peso total de la familia se divide entre sus variantes.
 
-1. Define catalog pieces and their fixed door orientations. **Done.**
-2. Solve the grid with WFC observation, adjacency propagation, contradiction retries, and reachability validation. `WfcSolver` now contains this logic.
-3. Add the scene component that configures the grid dimensions, selects a valid start position, and calls the solver.
-4. Instantiate the selected prefabs in the world. Room-to-room character transitions are handled by a separate system.
+## Fases y conexión entre scripts
 
-The earlier `DungeonGenerator` and `DungeonGrid` scripts belong to the previous prototype; the WFC solver does not use them.
+El Inspector configura las dos primeras fases. Las dos siguientes se ejecutan como pasos internos llamados por el coordinador; no requieren añadir componentes manualmente a la escena.
+
+1. **Reconocimiento — `WfcRoomCatalog`:** lee familias, prefabs, pesos, topes y banderas de inicio/final; obtiene las orientaciones de TP de `RoomInfo`. Devuelve opciones validadas y máscaras por prefab. No crea salas.
+2. **Dirección — `WfcDungeonDirector` y `WfcSolver`:** reciben esas opciones y los parámetros del piso que expone `WfcDungeonGenerator` en el Inspector. Resuelven la cuadrícula, la conectividad y la distancia al final y devuelven un `WfcSolution` sin instanciar objetos.
+3. **Construcción — `WfcDungeonBuilder`:** recibe la solución, calcula el espacio a partir de los prefabs, crea un piso temporal y devuelve la matriz de `RoomInfo` y los centros de sala. Limpia destinos heredados.
+4. **Enlace y publicación — `RoomConnectionSupervisor`, coordinado por `WfcDungeonGenerator`:** valida todos los pares Este-Oeste y Norte-Sur antes de asignar destinos. Si el catálogo, la solución, la construcción o los enlaces fallan, se descarta el piso temporal y se conserva el anterior. Tras validar, el coordinador cambia la raíz activa y coloca al jugador.
+
+`WfcDungeonGenerator` es la fachada de escena: conserva los valores del Inspector, invoca las cuatro fases en orden y gestiona las transiciones de piso. El flujo es `Catálogo → Director/Solver → Constructor → Supervisor → publicar piso`.
+
+## Configuración actual
+
+- Cuadrícula: `5 x 5`.
+- Inicio: celda central.
+- Distancia del final desde el inicio: entre `3` y `12` conexiones de puerta.
+- Separación entre celdas: `32` unidades en X y `32` en Y, además del tamaño de la sala más grande del catálogo.
+- Intentos máximos de resolución: `10000` en la escena actual (`Dungeon`). El solver suele encontrar una solución antes; el valor es un límite de reintentos, no un número de ejecuciones fijo.
+- Semilla inicial: `12345`; el índice aumenta al regenerar para cambiar el mapa.
+- La opción vacía permite que una celda no genere sala. Actualmente no hay un mínimo/máximo de salas ocupadas.
+- El catálogo enlazado contiene once salas normales de `sala_v1` marcadas como aptas para inicio y cuatro salas finales de `sala_v1`. Cada familia tiene peso `1`.
+- Los prefabs de `sala_v2` aún no están conectados a este catálogo.
+
+## Responsabilidades
+
+- `WfcDungeonGenerator`: coordina las fases, conserva configuración del Inspector, gestiona transiciones y posiciona al jugador.
+- `WfcRoomCatalog`: variantes, peso, permisos de inicio/final y lectura de orientaciones desde `RoomInfo`.
+- `WfcDungeonDirector` y `WfcSolver`: restricciones, colapso WFC, conectividad y distancia al final; devuelven `WfcSolution`.
+- `WfcDungeonBuilder`: mide e instancia salas en un nodo temporal, refresca `RoomInfo` y devuelve centros y referencias por celda.
+- `RoomInfo` y `TpController`: identidad de sala y consulta de sus teletransportes.
+- `RoomConnectionSupervisor`: valida todos los enlaces WFC antes de asignar destinos; también contiene una herramienta de conexiones manuales para otros mapas.
+- `RoomTeleport`: traslado entre salas, bloqueo de movimiento y ajuste del punto de llegada.
+- `Logic/Interact/DungeonFloorExit`: interacción con la salida final y solicitud de un nuevo piso.
+- `GlobalTpObjs`: Canvas de fundido persistente, independiente del Canvas de la interfaz.
+- `DungeonUI`: texto del piso.
+
+## Organización de scripts
+
+```text
+Assets/Script/
+├─ Dungeon/
+│  ├─ README.md                       Documentación de generación
+│  └─ Generator/
+│     ├─ WfcRoomCatalog.cs             Reconocimiento y validación
+│     ├─ WfcDungeonDirector.cs          Parámetros de generación
+│     ├─ WfcSolver.cs                  Resolución lógica WFC
+│     ├─ WfcDungeonBuilder.cs           Instanciación de salas
+│     ├─ WfcDungeonGenerator.cs         Coordinador y transiciones
+│     └─ Editor/WfcDungeonGeneratorEditor.cs
+├─ Logic/Interact/DungeonFloorExit.cs  Interacción de salida y avance de piso
+├─ Logic/Teletrasportation/RoomConnectionSupervisor.cs  Validación y enlace de TP
+└─ UI/DungeonUI.cs                    Indicador visual del piso
+```
+
+Se retiraron los scripts del prototipo anterior porque no estaban conectados al WFC ni tenian referencias desde escenas, prefabs o scripts. Los sistemas de teletransporte (`RoomInfo`, `RoomTeleport`, `RoomConnectionSupervisor`, `TpController`) permanecen en `Logic/Teletrasportation` y son dependencias compartidas.
+
+## Límites actuales
+
+- El generador produce un mapa de salas y conexiones; no asigna por sí mismo enemigos, encuentros, recompensas ni tipos de sala.
+- Todas las salas conservan su orientación de prefab; las variantes rotadas deben añadirse por separado al catálogo.
+- La salida crea otro piso y reemplaza el conjunto de salas generado anteriormente.
+- `GlobalTpObjs` debe existir una sola vez en la sesión. La escena `Dungeon` tiene su Canvas de fundido dedicado con orden de render alto, separado de la UI de juego.
+- En Unity 6.0.68f1, una recarga inicial del dominio registró excepciones internas del Inspector (`GameObjectInspector` y `TransformInspector`, objeto nulo), sin stack trace de scripts del juego. Se reconstruyó el estado del Inspector alternando su bloqueo y dejándolo desbloqueado. Las pruebas siguientes quedaron con `0` errores y `0` advertencias; la generación y regeneración WFC completaron correctamente.

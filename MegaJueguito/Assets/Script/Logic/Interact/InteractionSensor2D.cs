@@ -58,7 +58,10 @@ public class InteractionSensor2D : MonoBehaviour
         colliderCounts[actor] = count + 1;
 
         if (count == 0)
+        {
+            GetTeleportContactState(actor)?.EnterSensor(this);
             onActorEntered.Invoke(actor);
+        }
     }
 
     private void OnTriggerStay2D(Collider2D other)
@@ -87,6 +90,7 @@ public class InteractionSensor2D : MonoBehaviour
             {
                 blockedColliderCounts.Remove(blockedActor);
                 actorsBlockedUntilExit.Remove(blockedActor);
+                GetTeleportContactState(blockedActor)?.ExitSensor(this);
             }
             else
             {
@@ -108,6 +112,7 @@ public class InteractionSensor2D : MonoBehaviour
 
         colliderCounts.Remove(actor);
         lastStayFrame.Remove(actor);
+        GetTeleportContactState(actor)?.ExitSensor(this);
         onActorExited.Invoke(actor);
     }
 
@@ -116,6 +121,8 @@ public class InteractionSensor2D : MonoBehaviour
     {
         if (actor == null || !actorsBlockedUntilExit.Add(actor))
             return;
+
+        GetTeleportContactState(actor)?.BlockSensorUntilExit(this);
 
         if (!colliderCounts.ContainsKey(actor))
             return;
@@ -148,6 +155,13 @@ public class InteractionSensor2D : MonoBehaviour
 
         GameObject root = other.transform.root.gameObject;
         return root.CompareTag(actorTag) ? root : null;
+    }
+
+    private static TeleportContactState GetTeleportContactState(GameObject actor)
+    {
+        if (actor == null) return null;
+        TeleportContactState state = actor.GetComponent<TeleportContactState>();
+        return state != null ? state : actor.AddComponent<TeleportContactState>();
     }
 
     private void OnDrawGizmos()
@@ -184,7 +198,19 @@ public class InteractionSensor2D : MonoBehaviour
     private void OnDisable()
     {
         foreach (GameObject actor in colliderCounts.Keys)
+        {
+            TeleportContactState contactState = actor != null ? actor.GetComponent<TeleportContactState>() : null;
+            if (contactState != null)
+                contactState.ExitSensor(this);
             onActorExited.Invoke(actor);
+        }
+
+        foreach (GameObject actor in actorsBlockedUntilExit)
+        {
+            TeleportContactState contactState = actor != null ? actor.GetComponent<TeleportContactState>() : null;
+            if (contactState != null)
+                contactState.ExitSensor(this);
+        }
 
         trackedColliders.Clear();
         colliderCounts.Clear();
