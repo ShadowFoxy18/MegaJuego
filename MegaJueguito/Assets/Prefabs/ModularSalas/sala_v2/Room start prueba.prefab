@@ -1397,6 +1397,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: InteractionSensor
       objectReference: {fileID: 0}
+    - target: {fileID: 4639330836661503709, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4639330836661503709, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.size
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4639330836661503709, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[4].x
+      value: 0.7752361
+      objectReference: {fileID: 0}
+    - target: {fileID: 4639330836661503709, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[4].y
+      value: -0.23210144
+      objectReference: {fileID: 0}
+    - target: {fileID: 4639330836661503709, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[5].x
+      value: 0.9510565
+      objectReference: {fileID: 0}
+    - target: {fileID: 4639330836661503709, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[5].y
+      value: 0.30901712
+      objectReference: {fileID: 0}
     - target: {fileID: 5038044684995071503, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

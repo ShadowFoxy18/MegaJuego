@@ -104,11 +104,11 @@ public class RoomConnectionSupervisor : MonoBehaviour
             return;
         }
 
-        InteractionSensor2D sensorA = portalA.FindInteractionSensor();
-        InteractionSensor2D sensorB = portalB.FindInteractionSensor();
+        InteractionSensor sensorA = portalA.FindInteractionSensor();
+        InteractionSensor sensorB = portalB.FindInteractionSensor();
         if (sensorA == null || sensorB == null)
         {
-            errors.Add("Falta InteractionSensor2D en la conexión entre " + a.RoomName + " y " + b.RoomName + ".");
+            errors.Add("Falta InteractionSensor en la conexión entre " + a.RoomName + " y " + b.RoomName + ".");
             return;
         }
 
@@ -118,12 +118,12 @@ public class RoomConnectionSupervisor : MonoBehaviour
     private sealed class GeneratedConnection
     {
         public readonly RoomTeleport PortalA;
-        public readonly InteractionSensor2D SensorA;
+        public readonly InteractionSensor SensorA;
         public readonly RoomTeleport PortalB;
-        public readonly InteractionSensor2D SensorB;
+        public readonly InteractionSensor SensorB;
 
-        public GeneratedConnection(RoomTeleport portalA, InteractionSensor2D sensorA,
-            RoomTeleport portalB, InteractionSensor2D sensorB)
+        public GeneratedConnection(RoomTeleport portalA, InteractionSensor sensorA,
+            RoomTeleport portalB, InteractionSensor sensorB)
         {
             PortalA = portalA;
             SensorA = sensorA;
@@ -226,8 +226,8 @@ public class RoomConnectionSupervisor : MonoBehaviour
         for (int i = 0; i < resolved.Count; i++)
         {
             var item = resolved[i];
-            InteractionSensor2D sensorA = item.portalA.FindInteractionSensor();
-            InteractionSensor2D sensorB = item.portalB.FindInteractionSensor();
+            InteractionSensor sensorA = item.portalA.FindInteractionSensor();
+            InteractionSensor sensorB = item.portalB.FindInteractionSensor();
 
             item.portalA.SetDestination(item.portalB.transform, sensorB);
             if (item.connection.twoWay)

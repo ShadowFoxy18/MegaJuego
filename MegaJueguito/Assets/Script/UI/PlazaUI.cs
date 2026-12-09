@@ -1,40 +1,31 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class PlazaUI : MonoBehaviour
 {
     [SerializeField]
-    string Dungeon;
-    [SerializeField]
     GameObject eButton;
-    [SerializeField]
-    InputActionAsset playerInputActions;
 
-    private readonly HashSet<Collider> playerCollidersInRange = new HashSet<Collider>();
-    InputAction interactAction;
+    private InteractionSensor interactionSensor;
 
     private void Awake()
     {
-        if (playerInputActions == null)
+        interactionSensor = GetComponentInChildren<InteractionSensor>(true);
+        if (interactionSensor == null)
         {
-            Debug.LogError("Asigna Player.inputactions al PlazaUI en el Inspector.", this);
+            Debug.LogError("PlazaUI necesita un InteractionSensor en el mismo objeto o en un hijo.", this);
             enabled = false;
             return;
         }
 
-        interactAction = playerInputActions.FindAction("DungeonMovement/Interact", throwIfNotFound: false);
-        if (interactAction == null)
-        {
-            Debug.LogError("No se encontró DungeonMovement/Interact en Player.inputactions.", this);
-            enabled = false;
-        }
     }
 
     private void OnEnable()
     {
-        interactAction?.Enable();
+        if (interactionSensor != null)
+        {
+            interactionSensor.AddActorEnteredListener(OnActorEntered);
+            interactionSensor.AddActorExitedListener(OnActorExited);
+        }
     }
 
     private void Start()
@@ -44,44 +35,22 @@ public class PlazaUI : MonoBehaviour
 
     private void OnDisable()
     {
-        playerCollidersInRange.Clear();
-        SetPromptVisible(false);
-        interactAction?.Disable();
-    }
-
-    private void Update()
-    {
-        if (playerCollidersInRange.Count > 0 && interactAction != null && interactAction.WasPressedThisFrame())
+        if (interactionSensor != null)
         {
-            SceneManager.LoadScene(Dungeon);
+            interactionSensor.RemoveActorEnteredListener(OnActorEntered);
+            interactionSensor.RemoveActorExitedListener(OnActorExited);
         }
+        SetPromptVisible(false);
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnActorEntered(GameObject actor)
     {
-        Collider playerCollider = GetPlayerCollider(collision.collider);
-        if (playerCollider == null) return;
-
-        playerCollidersInRange.Add(playerCollider);
-        SetPromptVisible(true);
+        SetPromptVisible(interactionSensor != null && interactionSensor.ActorCount > 0);
     }
 
-    private void OnCollisionExit(Collision collision)
+    private void OnActorExited(GameObject actor)
     {
-        Collider playerCollider = GetPlayerCollider(collision.collider);
-        if (playerCollider == null) return;
-
-        playerCollidersInRange.Remove(playerCollider);
-        SetPromptVisible(playerCollidersInRange.Count > 0);
-    }
-
-    private static Collider GetPlayerCollider(Collider collider)
-    {
-        for (Transform current = collider.transform; current != null; current = current.parent)
-            if (current.CompareTag("Player"))
-                return collider;
-
-        return null;
+        SetPromptVisible(interactionSensor != null && interactionSensor.ActorCount > 0);
     }
 
     private void SetPromptVisible(bool visible)

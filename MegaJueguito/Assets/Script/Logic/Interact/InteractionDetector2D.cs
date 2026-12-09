@@ -33,14 +33,17 @@ public enum InteractionAreaPivot
 }
 
 /// <summary>
-/// Configures an interaction trigger as a circle/ellipse, square, or rectangle and draws its actual bounds.
-/// Attach this beside InteractionSensor2D on the same GameObject.
+/// Detector 2D: configura el área como círculo/elipse, cuadrado o rectángulo, dibuja sus
+/// límites y reenvía los triggers 2D al InteractionSensor del mismo GameObject.
+/// Sustituye a InteractionArea2D conservando sus campos serializados.
 /// </summary>
 [ExecuteAlways]
-[RequireComponent(typeof(CircleCollider2D))]
-public class InteractionArea2D : MonoBehaviour
+public class InteractionDetector2D : InteractionDetector
 {
     private const int EllipseSegments = 48;
+
+    // Permite crear el detector sobre un collider ya existente sin que Awake lo modifique.
+    private static bool adoptNext;
 
     [Header("Forma")]
     [SerializeField] private InteractionAreaShape shape = InteractionAreaShape.Circle;
@@ -56,6 +59,11 @@ public class InteractionArea2D : MonoBehaviour
     [Tooltip("Estira o comprime la zona de forma independiente en X e Y. Valores 1,1 conservan la forma.")]
     [SerializeField] private Vector2 deformation = Vector2.one;
 
+    [Header("Colliders")]
+    [Tooltip("Si está activo, este componente crea y ajusta los colliders según la forma. " +
+             "Desactívalo para usar un collider trigger propio sin tocarlo.")]
+    [SerializeField] private bool manageColliders = true;
+
     [Header("Vista de edición")]
     [SerializeField] private bool showGizmo = true;
     [SerializeField] private Color gizmoColor = Color.cyan;
@@ -69,6 +77,15 @@ public class InteractionArea2D : MonoBehaviour
     public Vector2 LocalPosition { get { return localPosition; } }
     public Vector2 Deformation { get { return deformation; } }
 
+    /// <summary>Añade un detector que respeta el collider existente (no crea ni cambia colliders).</summary>
+    public static InteractionDetector2D AdoptExistingCollider(GameObject target)
+    {
+        adoptNext = true;
+        InteractionDetector2D detector = target.AddComponent<InteractionDetector2D>();
+        adoptNext = false;
+        return detector;
+    }
+
     private void Reset()
     {
         EnsureColliders();
@@ -77,8 +94,26 @@ public class InteractionArea2D : MonoBehaviour
 
     private void Awake()
     {
+        if (adoptNext)
+        {
+            manageColliders = false;
+            adoptNext = false;
+        }
+
         EnsureColliders();
         ApplyShape();
+    }
+
+    private void Start()
+    {
+        if (!Application.isPlaying || manageColliders) return;
+
+        bool hasTrigger = false;
+        foreach (Collider2D area in GetComponents<Collider2D>())
+            if (area.enabled && area.isTrigger) hasTrigger = true;
+
+        if (!hasTrigger)
+            Debug.LogWarning("InteractionDetector2D necesita un Collider2D con Is Trigger activado.", this);
     }
 
     private void OnValidate()
@@ -92,6 +127,34 @@ public class InteractionArea2D : MonoBehaviour
         CacheColliders();
         ApplyShape();
     }
+
+    // ---------- Relé de física 2D ----------
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        GameObject actor = ResolveActor(other);
+        if (actor != null) Sensor.ReportEnter(other, actor);
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        GameObject actor = ResolveActor(other);
+        if (actor != null) Sensor.ReportStay(other, actor);
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        GameObject actor = ResolveActor(other);
+        if (actor != null) Sensor.ReportExit(other, actor);
+    }
+
+    private GameObject ResolveActor(Collider2D other)
+    {
+        GameObject body = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : null;
+        return Sensor.ResolveActor(body, other.transform);
+    }
+
+    // ---------- Forma ----------
 
     /// <summary>Sets this area to a centered rectangle sized for a doorway.</summary>
     public void ConfigureDoorway(TeleportOrientation orientation, float thickness, float openingLength)
@@ -120,6 +183,8 @@ public class InteractionArea2D : MonoBehaviour
 
     private void EnsureColliders()
     {
+        if (!manageColliders) return;
+
         CacheColliders();
         if (circleCollider == null)
             circleCollider = gameObject.AddComponent<CircleCollider2D>();
@@ -138,7 +203,7 @@ public class InteractionArea2D : MonoBehaviour
 
     private void ApplyShape()
     {
-        if (circleCollider == null)
+        if (!manageColliders || circleCollider == null)
             return;
 
         Vector2 stretch = new Vector2(Mathf.Max(0.01f, deformation.x), Mathf.Max(0.01f, deformation.y));
@@ -187,7 +252,7 @@ public class InteractionArea2D : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        if (!showGizmo) return;
+        if (!showGizmo || !manageColliders) return;
 
         Vector2 stretch = new Vector2(Mathf.Max(0.01f, deformation.x), Mathf.Max(0.01f, deformation.y));
         Vector2 bounds = GetShapeSize(stretch);

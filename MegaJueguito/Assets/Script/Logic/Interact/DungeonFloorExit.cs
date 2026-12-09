@@ -3,9 +3,9 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Lets the player advance to a newly generated floor while inside this TP's
-/// interaction sensor. Attach it beside InteractionSensor2D on the stair TP.
+/// interaction sensor. Attach it beside InteractionSensor on the stair TP.
 /// </summary>
-[RequireComponent(typeof(InteractionSensor2D))]
+[RequireComponent(typeof(InteractionSensor))]
 public class DungeonFloorExit : MonoBehaviour
 {
     [Header("Generación")]
@@ -18,14 +18,14 @@ public class DungeonFloorExit : MonoBehaviour
     [Header("Fundido")]
     [SerializeField, Min(0f)] private float blackHoldDuration = 0.15f;
 
-    private InteractionSensor2D sensor;
+    private InteractionSensor sensor;
     private InputAction interactAction;
     private GameObject actorInside;
     private bool transitionRunning;
 
     private void Awake()
     {
-        sensor = GetComponent<InteractionSensor2D>();
+        sensor = GetComponent<InteractionSensor>();
         if (dungeonGenerator == null)
             dungeonGenerator = FindFirstObjectByType<WfcDungeonGenerator>();
 

@@ -138,7 +138,7 @@ Camera:
   m_GameObject: {fileID: 840616453947049523}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 2
+  m_ClearFlags: 4
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
@@ -170,7 +170,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 8400000, guid: 3613e7a3e8ed18445bf5c0e806b4b4c1, type: 2}
+  m_TargetTexture: {fileID: 8400000, guid: 3f053ba511fc9b24ea26f11995523062, type: 2}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 1
@@ -208,11 +208,11 @@ MonoBehaviour:
   m_RendererIndex: -1
   m_VolumeLayerMask:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 64
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
   m_RenderPostProcessing: 1
-  m_Antialiasing: 0
+  m_Antialiasing: 2
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0
@@ -243,7 +243,7 @@ GameObject:
   - component: {fileID: 4763041482653727257}
   - component: {fileID: 4610113094207450685}
   - component: {fileID: 7624081157039131081}
-  - component: {fileID: 8365690404114117698}
+  - component: {fileID: 740749603873777700}
   m_Layer: 0
   m_Name: Maga
   m_TagString: Untagged
@@ -334,7 +334,7 @@ MonoBehaviour:
   m_Name: Animation2DCharacter
   m_EditorClassIdentifier: 
   movementScript: {fileID: 7152196637266392194}
-  animatorController: {fileID: 9100000, guid: e8963a061b8210848950540fd2e53627, type: 2}
+  animatorController: {fileID: 9100000, guid: 16d38568346535a479144e7b3b17f1fb, type: 2}
   frontIdleAnimation: {fileID: 7400000, guid: 24ef426035522724da09973622026860, type: 2}
   rightIdleAnimation: {fileID: 7400000, guid: 48fd12d88824b404dac8678d69908c51, type: 2}
   leftIdleAnimation: {fileID: 7400000, guid: 36a7962dd80f0bc4480085e484d263cb, type: 2}
@@ -343,7 +343,7 @@ MonoBehaviour:
   rightMovementAnimation: {fileID: 7400000, guid: 289cb59fa5e167442a7e057d6ee83005, type: 2}
   leftMovementAnimation: {fileID: 7400000, guid: 27abb5ecd408c664aa257f210f88aca7, type: 2}
   backMovementAnimation: {fileID: 7400000, guid: 6e52c617dea36734eb698bf0e8865f6f, type: 2}
---- !u!95 &8365690404114117698
+--- !u!95 &740749603873777700
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -353,7 +353,7 @@ Animator:
   m_GameObject: {fileID: 1027705872472503214}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: e8963a061b8210848950540fd2e53627, type: 2}
+  m_Controller: {fileID: 9100000, guid: 16d38568346535a479144e7b3b17f1fb, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -393,7 +393,7 @@ Transform:
   m_GameObject: {fileID: 1161552784276833133}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 1.178, y: -1.521, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -443,7 +443,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
-  m_Sprite: {fileID: 975445990, guid: eca3ec152ff418c41a454601a0088207, type: 3}
+  m_Sprite: {fileID: -7556257432269624257, guid: 222a1a30b0c0513469616a01d32f1453, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -598,7 +598,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 8400000, guid: 3613e7a3e8ed18445bf5c0e806b4b4c1, type: 2}
+  m_Texture: {fileID: 8400000, guid: 3f053ba511fc9b24ea26f11995523062, type: 2}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -633,7 +633,7 @@ Transform:
   m_GameObject: {fileID: 4081806607201428317}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -1.027, y: -1.446, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -683,7 +683,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
-  m_Sprite: {fileID: 975445990, guid: eca3ec152ff418c41a454601a0088207, type: 3}
+  m_Sprite: {fileID: -5100566465472762380, guid: 23dec3f1868b7fc48892047ca3662fa5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

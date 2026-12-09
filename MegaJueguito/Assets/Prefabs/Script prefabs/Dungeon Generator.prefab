@@ -79,68 +79,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   roomPieces:
   - prefabs:
-    - {fileID: 7727843455318959070, guid: 2923da0fad1e2a741853d3cc5d492c3e, type: 3}
+    - {fileID: 2389742543011466387, guid: 656d7959e5285f943b226dc9b5492634, type: 3}
     canBeStart: 1
+    canBeEnd: 0
+    maxInstances: 0
     weight: 1
   - prefabs:
-    - {fileID: 9024776718585834495, guid: d4b7f50529f2be14484fe83503451111, type: 3}
-    canBeStart: 1
-    weight: 1
+    - {fileID: 4951316628478810923, guid: f98ce27a3fb11254ba95a8d0108c92c7, type: 3}
+    - {fileID: 3142466190021386773, guid: 4341d4a0b457e044cb7ea6900b5a93d8, type: 3}
+    - {fileID: 8957773865010513877, guid: 4364c4101276d6640a22826b2b289d3f, type: 3}
+    - {fileID: 8497758675589614202, guid: 6dcb6e8a279c178449f07b280764b149, type: 3}
+    - {fileID: 7384997862794813085, guid: 3cb0a151b76ae054f97a62590469de9b, type: 3}
+    - {fileID: 1283182941968601463, guid: 556b0091155dbec44ad587054e8a1d1c, type: 3}
+    - {fileID: 5258015173932607370, guid: 9c1c340844f5d3c45b7a87b521873031, type: 3}
+    - {fileID: 7758683762016132340, guid: 832539f1d3644f740a9647bb85a5a5be, type: 3}
+    canBeStart: 0
+    canBeEnd: 0
+    maxInstances: 0
+    weight: 3
   - prefabs:
-    - {fileID: 3497402539873013781, guid: 0c67ecc4e78e2aa409eb1227aa252e87, type: 3}
-    canBeStart: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 6048807120510363702, guid: ee8c9a386d0aa6e41b642c758ba685af, type: 3}
-    canBeStart: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 2341666733982173508, guid: 023bc0abb87575f4bb19739ed9496ad7, type: 3}
-    canBeStart: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 4049387532388867504, guid: 91972da19978c8e489527bb9b3b6be43, type: 3}
-    canBeStart: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 5706417776043779064, guid: 96c8100f99baa3344bacf5e466efdc4f, type: 3}
-    canBeStart: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 1107982198423568389, guid: 59706fd43b1ac4044ad38bcc5f0603b7, type: 3}
-    canBeStart: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 1139790351531922613, guid: dade7a3a3d1ff004d9c027da2dba98b4, type: 3}
-    canBeStart: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 4870394937430032165, guid: 68a62c855999c5d41a6be9eb46e30f4a, type: 3}
-    canBeStart: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 1787438322736581477, guid: aa9665ea0cf865f468f16e437a98105e, type: 3}
-    canBeStart: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 8343881287055796627, guid: d696942c67908b943bec97376c57bc6a, type: 3}
+    - {fileID: 1793438374765810424, guid: 37d9487749de0044aa4fc65e443afff3, type: 3}
+    - {fileID: 3235591940186167337, guid: 80497c9216202d64dba517df26d184de, type: 3}
+    - {fileID: 6284762321254923613, guid: 5a374c601e09ab84694a59b8c50fbe15, type: 3}
+    - {fileID: 4573326826393855650, guid: af182e08bf88fc348809fc93ae803b1b, type: 3}
     canBeStart: 0
     canBeEnd: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 8461382561233461768, guid: 513135a634673974f925ca7255636dd5, type: 3}
-    canBeStart: 0
-    canBeEnd: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 3901408092103037859, guid: 79957ccc30c0e1e49af96f9392da180c, type: 3}
-    canBeStart: 0
-    canBeEnd: 1
-    weight: 1
-  - prefabs:
-    - {fileID: 2573152901254076746, guid: a99b9c8eebc2a614a8afcf77383852c3, type: 3}
-    canBeStart: 0
-    canBeEnd: 1
+    maxInstances: 0
     weight: 1
 --- !u!1 &9024378968606827061
 GameObject:
@@ -193,5 +157,5 @@ MonoBehaviour:
   minDistanceFromStartToEnd: 3
   maxDistanceFromStartToEnd: 12
   gapBetweenRooms: {x: 32, y: 32}
-  maxAttempts: 100
+  maxAttempts: 10000
   seed: 12345

@@ -209,7 +209,7 @@ public class WfcRoomCatalog : MonoBehaviour
 
                 if (teleport.FindInteractionSensor() == null)
                     errors.Add("El TP " + teleport.Orientation + " de '" + prefab.name +
-                               "' no tiene InteractionSensor2D.");
+                               "' no tiene InteractionSensor.");
             }
 
             if (checkedSides.Count == 0)
