@@ -2,13 +2,13 @@
 
 ## Flujo activo en la escena
 
-La escena `Dungeon` contiene el prefab `Dungeon Generator`, el jugador, la UI y un `Global Transition Fade`. Al iniciar Play Mode, `WfcDungeonGenerator.Start()` genera automáticamente el primer piso.
+La escena `Dungeon` contiene el prefab `Dungeon Generator`, el jugador y la UI compartida. `GlobalSceneManager` se crea automáticamente al iniciar el juego y conserva el fundido entre escenas. Al iniciar Play Mode, `WfcDungeonGenerator.Start()` genera automáticamente el primer piso.
 
 1. `WfcRoomCatalog` reconoce las familias y prefabs y valida los datos.
 2. `WfcDungeonDirector` pasa las opciones y parámetros a `WfcSolver`, que elige inicio y final, propaga compatibilidad de puertas y paredes y valida conectividad y distancias.
 3. `WfcDungeonBuilder` construye las salas bajo un nodo temporal, refresca su `RoomInfo` y limpia destinos TP heredados.
 4. `WfcDungeonGenerator` pide a `RoomConnectionSupervisor` que valide y conecte los teletransportes contiguos (Este-Oeste y Norte-Sur). Solo después sustituye el piso anterior y coloca al jugador.
-5. La salida de la sala final escucha `DungeonMovement/Interact`. `GlobalTpObjs` cubre la pantalla, se genera un piso nuevo y `DungeonUI` actualiza el indicador.
+5. La salida de la sala final escucha `DungeonMovement/Interact`. `GlobalSceneManager` cubre la pantalla, se genera un piso nuevo y `ExplorationUI` actualiza el indicador.
 
 ## Reconocimiento del catálogo
 
@@ -51,8 +51,8 @@ El Inspector configura las dos primeras fases. Las dos siguientes se ejecutan co
 - `RoomConnectionSupervisor`: valida todos los enlaces WFC antes de asignar destinos; también contiene una herramienta de conexiones manuales para otros mapas.
 - `RoomTeleport`: traslado entre salas, bloqueo de movimiento y ajuste del punto de llegada.
 - `Logic/Interact/DungeonFloorExit`: interacción con la salida final y solicitud de un nuevo piso.
-- `GlobalTpObjs`: Canvas de fundido persistente, independiente del Canvas de la interfaz.
-- `DungeonUI`: texto del piso.
+- `GlobalSceneManager`: instancia persistente que centraliza cargas de escena y el fundido compartido.
+- `ExplorationUI`: controlador compartido con contexto Plaza o Dungeon.
 
 ## Organización de scripts
 
@@ -72,7 +72,7 @@ Assets/Script/
 ├─ Logic/Interact/InteractionDetector3D.cs   Formas 3D y relé de triggers
 ├─ Logic/Interact/DungeonFloorExit.cs        Interacción de salida y avance de piso
 ├─ Logic/Teletrasportation/RoomConnectionSupervisor.cs  Validación y enlace de TP
-└─ UI/DungeonUI.cs                    Indicador visual del piso
+└─ UI/ExplorationUI.cs                HUD compartido de Plaza y Dungeon
 ```
 
 Se retiraron los scripts del prototipo anterior porque no estaban conectados al WFC ni tenian referencias desde escenas, prefabs o scripts. Los sistemas de teletransporte (`RoomInfo`, `RoomTeleport`, `RoomConnectionSupervisor`, `TpController`) permanecen en `Logic/Teletrasportation` y son dependencias compartidas.
@@ -88,7 +88,7 @@ La migración conserva los GUID de los componentes anteriores (`InteractionSenso
 1. **Actualizar compatibilidad — completada en código:** migrar sensor, detector 2D y dependencias de teletransporte/catálogo; añadir detector 3D; retirar `TeleportContactState`.
 2. **Actualizar configuración — completada en documentación/catálogo:** registrar la composición actual `sala_v2`, el sensor universal y las notas de integración.
 3. **Importar y compilar en Unity — completada:** el Editor importó los cambios y compiló los scripts sin errores C#. Quedan dos advertencias preexistentes en `Goblin.cs` y en un ejemplo de LeanTween. La revisión de eventos serializados y las pruebas funcionales siguen pendientes.
-4. **Validar interacciones en Play Mode — pendiente:** probar entrada/salida 2D, varios colliders, retorno por puerta gemela, salida de piso y distancia desde TP; en Plaza, confirmar que Warrior muestra el botón al entrar en su área 3D y que `IrALaDungeon` carga Dungeon al pulsar `Interact`.
+4. **Validar interacciones en Play Mode — pendiente:** probar entrada/salida 2D, varios colliders, retorno por puerta gemela, salida de piso y distancia desde TP; en Plaza, confirmar que Warrior muestra el botón al entrar en su área 3D y que `SceneTransitionInteractor` solicita Dungeon al gestor global al pulsar `Interact`.
 5. **Factorizar lógica repetida — propuesta:** crear `SideUtil` reutilizando `TeleportOrientation` (sin cambiar su orden serializado); luego `ActorMover`, `ActorControlLock`, `ScreenTransition` con host persistente y una referencia cacheada al jugador. Evaluar `SceneSingleton<T>` solo para servicios realmente únicos; conservar `ItemDatabase` como asset si su ciclo de vida actual basta.
 6. **Optimizar con mediciones — pendiente:** tras validar las mecánicas, perfilar generación WFC y triggers antes de ajustar `maxAttempts`, la limpieza de contactos o la gestión de colliders. Comparar tiempos, allocations y resultado con la misma escena y semilla.
 
@@ -99,5 +99,5 @@ La importación y compilación terminaron; la validación funcional sigue pendie
 - El generador produce un mapa de salas y conexiones; no asigna por sí mismo enemigos, encuentros, recompensas ni tipos de sala.
 - Todas las salas conservan su orientación de prefab; las variantes rotadas deben añadirse por separado al catálogo.
 - La salida crea otro piso y reemplaza el conjunto de salas generado anteriormente.
-- `GlobalTpObjs` debe existir una sola vez en la sesión. La escena `Dungeon` tiene su Canvas de fundido dedicado con orden de render alto, separado de la UI de juego.
+- `GlobalSceneManager` se crea una sola vez por sesión y conserva su Canvas de fundido; las escenas no necesitan un Canvas de transición propio.
 - En Unity 6.0.68f1, una recarga inicial del dominio registró excepciones internas del Inspector (`GameObjectInspector` y `TransformInspector`, objeto nulo), sin stack trace de scripts del juego. Se reconstruyó el estado del Inspector alternando su bloqueo y dejándolo desbloqueado. Las pruebas siguientes quedaron con `0` errores y `0` advertencias; la generación y regeneración WFC completaron correctamente.

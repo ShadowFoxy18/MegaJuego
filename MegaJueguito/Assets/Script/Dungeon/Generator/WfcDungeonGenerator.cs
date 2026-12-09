@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>Coordina el catálogo, la resolución, la construcción y las transiciones de piso.</summary>
 public class WfcDungeonGenerator : MonoBehaviour
@@ -23,6 +24,13 @@ public class WfcDungeonGenerator : MonoBehaviour
     [Header("WFC")]
     [Min(1)] [SerializeField] private int maxAttempts = 100;
     [SerializeField] private int seed = 12345;
+
+    [Header("Retorno a Aetherion")]
+    [SerializeField] private bool createReturnInteraction = true;
+    [SerializeField] private string returnSceneName = "Plaza";
+    [SerializeField] private Vector2 returnInteractionSize = new Vector2(2.5f, 2.5f);
+    [SerializeField] private InputActionAsset transitionInputActions;
+
     private int generationIndex;
     private bool floorTransitionInProgress;
     private readonly WfcDungeonDirector director = new WfcDungeonDirector();
@@ -70,9 +78,9 @@ public class WfcDungeonGenerator : MonoBehaviour
             return false;
         }
         if (floorTransitionInProgress) return false;
-        if (GlobalTpObjs.Instance == null || !GlobalTpObjs.Instance.IsReady)
+        if (GlobalSceneManager.Instance == null || !GlobalSceneManager.Instance.IsReady)
         {
-            Debug.LogError("La subida de piso necesita un GlobalTpObjs activo con Canvas asignado.", this);
+            Debug.LogError("La subida de piso necesita un GlobalSceneManager activo.", this);
             return false;
         }
         if (!RoomTeleport.TryBeginExternalTransition()) return false;
@@ -92,17 +100,17 @@ public class WfcDungeonGenerator : MonoBehaviour
             movementScripts[i].enabled = false;
         }
 
-        GlobalTpObjs fade = GlobalTpObjs.Instance;
+        GlobalSceneManager fade = GlobalSceneManager.Instance;
         yield return fade.OscurecerYEsperar();
 
         bool generated = RestartDungeonForPlayer(actor);
         if (generated)
         {
-            DungeonUI dungeonUI = FindFirstObjectByType<DungeonUI>();
-            if (dungeonUI != null)
-                dungeonUI.subidaPiso();
+            ExplorationUI explorationUI = FindFirstObjectByType<ExplorationUI>();
+            if (explorationUI != null)
+                explorationUI.subidaPiso();
             else
-                Debug.LogWarning("WFC: no se encontró DungeonUI; el piso se generó, pero el texto no se actualizó.", this);
+                Debug.LogWarning("WFC: no se encontró ExplorationUI; el piso se generó, pero el texto no se actualizó.", this);
 
             if (blackHoldDuration > 0f)
                 yield return new WaitForSecondsRealtime(blackHoldDuration);
@@ -144,6 +152,9 @@ public class WfcDungeonGenerator : MonoBehaviour
             return false;
         }
 
+        if (createReturnInteraction)
+            AddReturnInteraction(build, solution);
+
         Transform previousRoot = transform.Find(GeneratedRootName);
         if (previousRoot != null)
             Destroy(previousRoot.gameObject);
@@ -159,6 +170,49 @@ public class WfcDungeonGenerator : MonoBehaviour
                   " puertas del inicio. Conexiones: " + linkedPairs +
                   ". Semilla: " + currentSeed + ".", this);
         return true;
+    }
+
+    private void AddReturnInteraction(WfcDungeonBuildResult build, WfcSolution solution)
+    {
+        RoomInfo startRoom = build.Rooms[solution.StartPosition.x, solution.StartPosition.y];
+        if (startRoom == null)
+            return;
+
+        InputActionAsset actions = transitionInputActions;
+        if (actions == null)
+        {
+            MovementPlayer playerMovement = FindFirstObjectByType<MovementPlayer>();
+            if (playerMovement != null)
+                actions = playerMovement.InputActions;
+        }
+
+        if (actions == null)
+        {
+            Debug.LogWarning("WFC: no se pudo crear el retorno a Plaza porque falta Player.inputactions.", this);
+            return;
+        }
+
+        GameObject portalObject = new GameObject("Return to Aetherion Interaction");
+        portalObject.SetActive(false);
+        portalObject.transform.SetParent(startRoom.RoomRootTransform, false);
+        portalObject.transform.localPosition = startRoom.RoomRootTransform.InverseTransformPoint(
+            build.RoomCenters[solution.StartPosition.x, solution.StartPosition.y]);
+        portalObject.transform.localRotation = Quaternion.identity;
+        portalObject.transform.localScale = Vector3.one;
+
+        BoxCollider2D trigger = portalObject.AddComponent<BoxCollider2D>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector2(Mathf.Max(0.5f, returnInteractionSize.x),
+            Mathf.Max(0.5f, returnInteractionSize.y));
+
+        InteractionSensor sensor = portalObject.AddComponent<InteractionSensor>();
+        SceneTransitionInteractor interactor = portalObject.AddComponent<SceneTransitionInteractor>();
+        interactor.Configure(sensor, actions, returnSceneName);
+        portalObject.SetActive(true);
+
+        ExplorationUI explorationUI = FindFirstObjectByType<ExplorationUI>();
+        if (explorationUI != null)
+            explorationUI.BindInteractionSensor(sensor);
     }
 
     private static int CountGeneratedRooms(WfcRoomOption[,] cells)

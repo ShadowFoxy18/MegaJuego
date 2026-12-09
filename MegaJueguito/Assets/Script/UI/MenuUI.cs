@@ -1,23 +1,16 @@
-using UnityEditor.SearchService;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class MenuUI : MonoBehaviour
 {
-    void Start()
+    public void StarButton(string sceneName)
     {
-        
-    }
+        GlobalSceneManager manager = GlobalSceneManager.Instance;
+        if (manager == null)
+        {
+            Debug.LogError("No existe una instancia de GlobalSceneManager.", this);
+            return;
+        }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+        manager.RequestSceneLoad(sceneName);
     }
-
-    public void StarButton(string Plaza)
-    {
-        SceneManager.LoadScene(Plaza);
-    }
-
 }

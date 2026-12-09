@@ -92,9 +92,9 @@ public class RoomTeleport : MonoBehaviour
             return;
         }
 
-        if (GlobalTpObjs.Instance == null || !GlobalTpObjs.Instance.IsReady)
+        if (GlobalSceneManager.Instance == null || !GlobalSceneManager.Instance.IsReady)
         {
-            Debug.LogWarning("No se encontró un GlobalTpObjs activo con un Canvas asignado.", this);
+            Debug.LogWarning("No se encontró un GlobalSceneManager activo.", this);
             return;
         }
 
@@ -132,7 +132,7 @@ public class RoomTeleport : MonoBehaviour
                 movementScripts[i].enabled = false;
             }
 
-            GlobalTpObjs fade = GlobalTpObjs.Instance;
+            GlobalSceneManager fade = GlobalSceneManager.Instance;
             if (fade == null || !fade.IsReady || actor == null || destination == null)
                 yield break;
 
@@ -175,7 +175,7 @@ public class RoomTeleport : MonoBehaviour
             if (blackHoldDuration > 0f)
                 yield return new WaitForSecondsRealtime(blackHoldDuration);
 
-            fade = GlobalTpObjs.Instance;
+            fade = GlobalSceneManager.Instance;
             if (fade != null && fade.IsReady)
                 yield return fade.AclararYEsperar();
         }

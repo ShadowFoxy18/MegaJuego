@@ -17,6 +17,8 @@ public class MovementPlayer : MovementBehavior
         get { return enabled ? moveInput : Vector2.zero; }
     }
 
+    public InputActionAsset InputActions { get { return inputActions; } }
+
     private void Awake()
     {
         if (inputActions == null)

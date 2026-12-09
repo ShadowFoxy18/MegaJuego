@@ -1520,9 +1520,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 8998068579099992004}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c763ba3c2d51be4bac86850fb27ea91, type: 3}
+  m_Script: {fileID: 11500000, guid: 1845d087cff9b21418119e0dfa8965c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  context: 1
+  interactionSensor: {fileID: 0}
+  eButton: {fileID: 0}
   textoPiso: {fileID: 4057831782061013364}
   pisoActual: 1
 --- !u!1 &9178561890517158034
