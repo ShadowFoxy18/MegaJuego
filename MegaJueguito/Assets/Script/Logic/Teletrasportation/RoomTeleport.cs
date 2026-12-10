@@ -22,7 +22,7 @@ public class RoomTeleport : MonoBehaviour
 
     [Header("Destino")]
     [SerializeField] private Transform destination;
-    [SerializeField] private InteractionSensor2D destinationInteractionSensor;
+    [SerializeField] private InteractionSensor destinationInteractionSensor;
 
     [Header("Fundido")]
     [SerializeField, Min(0f)] private float blackHoldDuration = 0.15f;
@@ -47,7 +47,7 @@ public class RoomTeleport : MonoBehaviour
     /// Finds the interaction sensor paired with this TP. In the shared TP prefab,
     /// the sensor and teleport are siblings under the same interaction container.
     /// </summary>
-    public InteractionSensor2D FindInteractionSensor()
+    public InteractionSensor FindInteractionSensor()
     {
         Transform current = transform;
         while (current != null)
@@ -55,7 +55,7 @@ public class RoomTeleport : MonoBehaviour
             // Stop before scanning the whole room, which could return another door's sensor.
             if (current.GetComponentInChildren<RoomInfo>(true) != null) break;
 
-            InteractionSensor2D sensor = current.GetComponentInChildren<InteractionSensor2D>(true);
+            InteractionSensor sensor = current.GetComponentInChildren<InteractionSensor>(true);
             if (sensor != null) return sensor;
             current = current.parent;
         }
@@ -64,7 +64,7 @@ public class RoomTeleport : MonoBehaviour
     }
 
     /// <summary>Assigns the destination used by this portal.</summary>
-    public void SetDestination(Transform target, InteractionSensor2D targetSensor = null)
+    public void SetDestination(Transform target, InteractionSensor targetSensor = null)
     {
         destination = target;
         destinationInteractionSensor = targetSensor;
@@ -82,15 +82,19 @@ public class RoomTeleport : MonoBehaviour
             return;
         }
 
+        InteractionSensor sourceSensor = FindInteractionSensor();
+        if (sourceSensor == null || !sourceSensor.IsInside(actor))
+            return;
+
         if (destination == null)
         {
             Debug.LogWarning("Asigna el punto de destino en el Inspector.", this);
             return;
         }
 
-        if (GlobalTpObjs.Instance == null || !GlobalTpObjs.Instance.IsReady)
+        if (GlobalSceneManager.Instance == null || !GlobalSceneManager.Instance.IsReady)
         {
-            Debug.LogWarning("No se encontró un GlobalTpObjs activo con un Canvas asignado.", this);
+            Debug.LogWarning("No se encontró un GlobalSceneManager activo.", this);
             return;
         }
 
@@ -115,49 +119,77 @@ public class RoomTeleport : MonoBehaviour
         isTeleporting = true;
         transitionInProgress = true;
 
-        MovementBehavior[] movementScripts = actor.GetComponentsInChildren<MovementBehavior>(true);
+        MovementBehavior[] movementScripts = actor != null
+            ? actor.GetComponentsInChildren<MovementBehavior>(true)
+            : System.Array.Empty<MovementBehavior>();
         bool[] wasEnabled = new bool[movementScripts.Length];
-        for (int i = 0; i < movementScripts.Length; i++)
+        try
         {
-            wasEnabled[i] = movementScripts[i].enabled;
-            movementScripts[i].enabled = false;
+            for (int i = 0; i < movementScripts.Length; i++)
+            {
+                if (movementScripts[i] == null) continue;
+                wasEnabled[i] = movementScripts[i].enabled;
+                movementScripts[i].enabled = false;
+            }
+
+            GlobalSceneManager fade = GlobalSceneManager.Instance;
+            if (fade == null || !fade.IsReady || actor == null || destination == null)
+                yield break;
+
+            yield return fade.OscurecerYEsperar();
+
+            if (actor == null || destination == null)
+            {
+                yield return fade.AclararYEsperar();
+                yield break;
+            }
+
+            // Evita que el sensor de llegada ofrezca inmediatamente el teletransporte de vuelta.
+            InteractionSensor arrivalSensor = destinationInteractionSensor;
+            if (arrivalSensor == null)
+            {
+                RoomTeleport arrivalTeleport = FindDestinationTeleport();
+                if (arrivalTeleport != null)
+                    arrivalSensor = arrivalTeleport.FindInteractionSensor();
+            }
+
+            if (arrivalSensor != null)
+                arrivalSensor.BlockActorUntilExit(actor);
+
+            Rigidbody2D body = actor.GetComponent<Rigidbody2D>();
+            Vector3 destinationPosition = GetArrivalPosition();
+            if (body != null)
+            {
+                body.position = destinationPosition;
+                body.linearVelocity = Vector2.zero;
+                body.angularVelocity = 0f;
+            }
+            else
+            {
+                actor.transform.position = destinationPosition;
+            }
+
+            actor.transform.rotation = destination.rotation;
+            Physics2D.SyncTransforms();
+
+            if (blackHoldDuration > 0f)
+                yield return new WaitForSecondsRealtime(blackHoldDuration);
+
+            fade = GlobalSceneManager.Instance;
+            if (fade != null && fade.IsReady)
+                yield return fade.AclararYEsperar();
         }
-
-        yield return GlobalTpObjs.Instance.OscurecerYEsperar();
-
-        // Evita que el sensor de llegada ofrezca inmediatamente el teletransporte de vuelta.
-        if (destinationInteractionSensor != null)
-            destinationInteractionSensor.BlockActorUntilExit(actor);
-
-        Rigidbody2D body = actor.GetComponent<Rigidbody2D>();
-        Vector3 destinationPosition = GetArrivalPosition();
-        if (body != null)
+        finally
         {
-            body.position = destinationPosition;
-            body.linearVelocity = Vector2.zero;
-            body.angularVelocity = 0f;
+            // Las corrutinas pueden terminar antes de tiempo si se destruye el actor,
+            // el destino o el objeto que inició la transición.
+            for (int i = 0; i < movementScripts.Length; i++)
+                if (movementScripts[i] != null)
+                    movementScripts[i].enabled = wasEnabled[i];
+
+            isTeleporting = false;
+            transitionInProgress = false;
         }
-        else
-        {
-            actor.transform.position = destinationPosition;
-        }
-
-        actor.transform.rotation = destination.rotation;
-        Physics2D.SyncTransforms();
-
-        if (blackHoldDuration > 0f)
-            yield return new WaitForSecondsRealtime(blackHoldDuration);
-
-        yield return GlobalTpObjs.Instance.AclararYEsperar();
-
-        for (int i = 0; i < movementScripts.Length; i++)
-        {
-            if (movementScripts[i] != null)
-                movementScripts[i].enabled = wasEnabled[i];
-        }
-
-        isTeleporting = false;
-        transitionInProgress = false;
     }
 
     private Vector3 GetArrivalPosition()
