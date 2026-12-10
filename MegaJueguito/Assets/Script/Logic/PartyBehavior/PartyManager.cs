@@ -15,6 +15,11 @@ public class PartyManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        // Permite preparar la party desde el Inspector mientras todavía no existe
+        // un sistema de selección/guardado que llame a ChangeParty en tiempo de juego.
+        if (actualParty != null && actualParty.Length > 0)
+            ChangeParty(actualParty);
     }
 
     private Dictionary<string, CharacterView> _partyMembers = new Dictionary<string, CharacterView>();
@@ -35,11 +40,17 @@ public class PartyManager : MonoBehaviour
 
     public void ChangeParty(GameObject[] newParty)
     {
-        actualParty = newParty;
+        actualParty = newParty ?? new GameObject[0];
         _partyMembers.Clear();
 
-        foreach (var member in newParty)
+        foreach (var member in actualParty)
         {
+            if (member == null)
+            {
+                Debug.LogWarning("La party contiene una referencia vacía; se omitió.", this);
+                continue;
+            }
+
             var characterView = member.GetComponent<CharacterView>();
 
             if (characterView != null && characterView.Character != null)
@@ -62,6 +73,9 @@ public class PartyManager : MonoBehaviour
         foreach (var kvp in _partyMembers)
         {
             CharacterView view = kvp.Value;
+            if (view == null || view.Character == null)
+                continue;
+
             ITurnAgent agent = view.GetComponent<ITurnAgent>();
 
             units.Add(kvp.Key, new CombatUnit
@@ -73,6 +87,30 @@ public class PartyManager : MonoBehaviour
         }
 
         return units;
+    }
+
+    public bool TryGetCombatUnits(out Dictionary<string, CombatUnit> units, out string error)
+    {
+        units = GetCombatUnits();
+        error = null;
+
+        if (units.Count == 0)
+        {
+            error = "PartyManager no tiene aliados preparados. Asigna personajes en Actual Party " +
+                    "y asegúrate de que cada uno tenga CharacterView con un Character válido.";
+            return false;
+        }
+
+        foreach (var entry in units)
+        {
+            if (entry.Value == null || entry.Value.Participant == null)
+            {
+                error = $"El aliado '{entry.Key}' no tiene un participante de combate válido.";
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public void DebugPrintParty()
