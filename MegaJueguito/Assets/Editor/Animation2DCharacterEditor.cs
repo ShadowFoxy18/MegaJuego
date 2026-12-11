@@ -11,6 +11,7 @@ public class Animation2DCharacterEditor : Editor
 
     private SerializedProperty movementScript;
     private SerializedProperty animatorController;
+    private SerializedProperty oneSide;
     private SerializedProperty frontIdleAnimation;
     private SerializedProperty rightIdleAnimation;
     private SerializedProperty leftIdleAnimation;
@@ -24,6 +25,7 @@ public class Animation2DCharacterEditor : Editor
     {
         movementScript = serializedObject.FindProperty("movementScript");
         animatorController = serializedObject.FindProperty("animatorController");
+        oneSide = serializedObject.FindProperty("oneSide");
         frontIdleAnimation = serializedObject.FindProperty("frontIdleAnimation");
         rightIdleAnimation = serializedObject.FindProperty("rightIdleAnimation");
         leftIdleAnimation = serializedObject.FindProperty("leftIdleAnimation");
@@ -40,10 +42,13 @@ public class Animation2DCharacterEditor : Editor
 
         EditorGUILayout.PropertyField(movementScript, new GUIContent("Script de movimiento"));
         EditorGUILayout.PropertyField(animatorController, new GUIContent("Animator Controller"));
+        EditorGUILayout.PropertyField(oneSide, new GUIContent("One Side"));
 
-        bool hasAllClips = HasAllClips();
+        bool hasAllClips = HasAllClips(oneSide.boolValue);
         if (!hasAllClips)
-            EditorGUILayout.HelpBox("Asigna los cuatro clips Idle y los cuatro clips de movimiento para crear el Animator.", MessageType.Info);
+            EditorGUILayout.HelpBox(oneSide.boolValue
+                ? "Asigna Frente, Espalda y un solo lado (derecho o izquierdo) para Idle y movimiento. El opuesto se creará con Flip X."
+                : "Asigna los cuatro clips Idle y los cuatro clips de movimiento para crear el Animator.", MessageType.Info);
 
         using (new EditorGUI.DisabledScope(!hasAllClips || EditorApplication.isPlaying))
         {
@@ -72,16 +77,22 @@ public class Animation2DCharacterEditor : Editor
         serializedObject.ApplyModifiedProperties();
     }
 
-    private bool HasAllClips()
+    private bool HasAllClips(bool useOneSide)
     {
-        return frontIdleAnimation.objectReferenceValue != null
-            && rightIdleAnimation.objectReferenceValue != null
-            && leftIdleAnimation.objectReferenceValue != null
+        bool commonClips = frontIdleAnimation.objectReferenceValue != null
             && backIdleAnimation.objectReferenceValue != null
             && frontMovementAnimation.objectReferenceValue != null
-            && rightMovementAnimation.objectReferenceValue != null
-            && leftMovementAnimation.objectReferenceValue != null
             && backMovementAnimation.objectReferenceValue != null;
+        if (!useOneSide)
+            return commonClips
+                && rightIdleAnimation.objectReferenceValue != null
+                && leftIdleAnimation.objectReferenceValue != null
+                && rightMovementAnimation.objectReferenceValue != null
+                && leftMovementAnimation.objectReferenceValue != null;
+
+        bool oneIdleSide = (rightIdleAnimation.objectReferenceValue != null) ^ (leftIdleAnimation.objectReferenceValue != null);
+        bool oneMoveSide = (rightMovementAnimation.objectReferenceValue != null) ^ (leftMovementAnimation.objectReferenceValue != null);
+        return commonClips && oneIdleSide && oneMoveSide;
     }
 
     private void CreateAnimator(Animation2DCharacter character)
@@ -98,6 +109,37 @@ public class Animation2DCharacterEditor : Editor
         string sourceFolder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(frontIdle));
         if (string.IsNullOrEmpty(sourceFolder) || !sourceFolder.StartsWith("Assets"))
             sourceFolder = "Assets";
+
+        if (oneSide.boolValue)
+        {
+            string generatedFolder = EnsureGeneratedFolder(frontIdle);
+            frontIdle = CreateFlipClip(frontIdle, false, generatedFolder);
+            backIdle = CreateFlipClip(backIdle, false, generatedFolder);
+            frontMove = CreateFlipClip(frontMove, false, generatedFolder);
+            backMove = CreateFlipClip(backMove, false, generatedFolder);
+
+            if (rightIdle != null)
+            {
+                rightIdle = CreateFlipClip(rightIdle, false, generatedFolder);
+                leftIdle = CreateFlipClip((AnimationClip)rightIdleAnimation.objectReferenceValue, true, generatedFolder);
+            }
+            else
+            {
+                leftIdle = CreateFlipClip(leftIdle, false, generatedFolder);
+                rightIdle = CreateFlipClip((AnimationClip)leftIdleAnimation.objectReferenceValue, true, generatedFolder);
+            }
+
+            if (rightMove != null)
+            {
+                rightMove = CreateFlipClip(rightMove, false, generatedFolder);
+                leftMove = CreateFlipClip((AnimationClip)rightMovementAnimation.objectReferenceValue, true, generatedFolder);
+            }
+            else
+            {
+                leftMove = CreateFlipClip(leftMove, false, generatedFolder);
+                rightMove = CreateFlipClip((AnimationClip)leftMovementAnimation.objectReferenceValue, true, generatedFolder);
+            }
+        }
 
         string characterName = Path.GetFileName(sourceFolder).Trim('_').Replace(" ", "_");
         if (string.IsNullOrEmpty(characterName))
@@ -167,6 +209,41 @@ public class Animation2DCharacterEditor : Editor
             "Animator creado",
             "Se creó " + Path.GetFileName(assetPath) + " con los cinco triggers y los clips asignados.",
             "Aceptar");
+    }
+
+    private static string EnsureGeneratedFolder(AnimationClip source)
+    {
+        string sourceFolder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(source)).Replace('\\', '/');
+        string folder = sourceFolder + "/_OneSideGenerated";
+        if (!AssetDatabase.IsValidFolder(folder))
+            AssetDatabase.CreateFolder(sourceFolder, "_OneSideGenerated");
+        return folder;
+    }
+
+    private static AnimationClip CreateFlipClip(AnimationClip source, bool flipX, string folder)
+    {
+        string sourceName = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(source));
+        string suffix = flipX ? "_FlipX" : "_NoFlipX";
+        string path = folder + "/" + sourceName + suffix + ".anim";
+        AnimationClip generated = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        if (generated == null)
+        {
+            generated = Object.Instantiate(source);
+            generated.name = sourceName + suffix;
+            AssetDatabase.CreateAsset(generated, path);
+        }
+        else
+        {
+            EditorUtility.CopySerialized(source, generated);
+            generated.name = sourceName + suffix;
+        }
+
+        EditorCurveBinding binding = EditorCurveBinding.FloatCurve(string.Empty, typeof(SpriteRenderer), "m_FlipX");
+        float duration = Mathf.Max(generated.length, 1f / Mathf.Max(1f, generated.frameRate));
+        AnimationUtility.SetEditorCurve(generated, binding,
+            AnimationCurve.Constant(0f, duration, flipX ? 1f : 0f));
+        EditorUtility.SetDirty(generated);
+        return generated;
     }
 
     private static AnimatorState AddState(

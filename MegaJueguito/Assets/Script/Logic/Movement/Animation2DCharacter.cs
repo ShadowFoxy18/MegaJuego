@@ -21,6 +21,9 @@ public class Animation2DCharacter : MonoBehaviour
     [Tooltip("Controller que contiene los triggers Frente, Espalda, LadoD, LadoI e Idle.")]
     [SerializeField] private RuntimeAnimatorController animatorController;
 
+    [Tooltip("Usa un único set de animaciones laterales. El generador crea la dirección opuesta con Flip X.")]
+    [SerializeField] private bool oneSide;
+
     [Header("Animaciones Idle")]
     [SerializeField] private AnimationClip frontIdleAnimation;
     [SerializeField] private AnimationClip rightIdleAnimation;
