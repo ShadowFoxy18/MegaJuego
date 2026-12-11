@@ -136,6 +136,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 6474028740181606941, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9070328106950459779, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 88.580345
@@ -528,6 +532,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: 'UI Dungeon '
       objectReference: {fileID: 0}
+    - target: {fileID: 7011729577793701187, guid: c91d545c4b32d3347a5e4bc108609be9, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7011729577793701187, guid: c91d545c4b32d3347a5e4bc108609be9, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: f36ad5ffbabfdc5419e8ec1af9f5ca22, type: 3}
     - target: {fileID: 8242653323423614640, guid: c91d545c4b32d3347a5e4bc108609be9, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
