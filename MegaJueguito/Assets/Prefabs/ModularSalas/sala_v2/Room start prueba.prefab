@@ -1378,13 +1378,38 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 487910978374665317, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9211480449122220921}
   m_SourcePrefab: {fileID: 100100000, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
 --- !u!4 &3337328214403955836 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5038044684995071503, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
   m_PrefabInstance: {fileID: 7762561605413548659}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7890096359402616342 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 487910978374665317, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+  m_PrefabInstance: {fileID: 7762561605413548659}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9211480449122220921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7890096359402616342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2859f294f7b418f93388224c06de0ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactionSensor: {fileID: 0}
+  playerInputActions: {fileID: -944628639613478452, guid: 1806ed857924bd44b95c2ca24ad46515, type: 3}
+  interactActionPath: DungeonMovement/Interact
+  sceneName: Plaza
+  savePosition: 0
 --- !u!1001 &8592012177353541593
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1480,10 +1505,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 487910978374665317, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1934887389484238785}
   m_SourcePrefab: {fileID: 100100000, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
 --- !u!4 &3663202755055454678 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5038044684995071503, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
   m_PrefabInstance: {fileID: 8592012177353541593}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8212769112635737020 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 487910978374665317, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
+  m_PrefabInstance: {fileID: 8592012177353541593}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1934887389484238785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8212769112635737020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2859f294f7b418f93388224c06de0ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactionSensor: {fileID: 0}
+  playerInputActions: {fileID: -944628639613478452, guid: 1806ed857924bd44b95c2ca24ad46515, type: 3}
+  interactActionPath: DungeonMovement/Interact
+  sceneName: CombatZone
+  savePosition: 1

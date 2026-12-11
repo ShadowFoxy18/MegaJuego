@@ -10,6 +10,7 @@ public class CombatDirector : MonoBehaviour
     private List<Dictionary<string, CombatUnit>> _enemyWaves = new List<Dictionary<string, CombatUnit>>();
     private int _currentWaveIndex = 0;
     private bool _encounterReceived;
+    private bool _encounterFinished;
 
     public string EncounterId { get; private set; }
     public int AllyCount { get; private set; }
@@ -181,13 +182,24 @@ public class CombatDirector : MonoBehaviour
             if (TryAdvanceWave(_currentWaveIndex))
             {
                 Debug.Log("Victoria: no quedan más oleadas.");
-                // TODO: disparar evento OnVictory
+                ReturnToSavedPositionIfAvailable();
             }
         }
         else if (wipedTeam == Team.Protagonist)
         {
             Debug.Log("Derrota.");
-            // TODO: disparar evento OnDefeat
+            ReturnToSavedPositionIfAvailable();
         }
+    }
+
+    private void ReturnToSavedPositionIfAvailable()
+    {
+        if (_encounterFinished)
+            return;
+
+        _encounterFinished = true;
+        GlobalSceneManager sceneManager = GlobalSceneManager.Instance;
+        if (sceneManager != null && sceneManager.HasSavedReturnPosition)
+            sceneManager.RequestReturnToSavedPosition();
     }
 }

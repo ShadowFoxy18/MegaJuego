@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Dungeon.unity
     guid: 38859eb4cc8dea84e9b6a31918484ef9
+  - enabled: 1
+    path: Assets/Scenes/CombatZone.unity
+    guid: ae801c82db567d9469ec82be8b26450c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

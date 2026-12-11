@@ -16,6 +16,8 @@ public class SceneTransitionInteractor : MonoBehaviour
 
     [Header("Destino")]
     [SerializeField] private string sceneName = "Dungeon";
+    [Tooltip("Guarda la escena y la posición del jugador antes de cambiar. Otro sistema puede volver con GlobalSceneManager.")]
+    [SerializeField] private bool savePosition;
 
     private InputAction interactAction;
     private GameObject actorInside;
@@ -78,7 +80,7 @@ public class SceneTransitionInteractor : MonoBehaviour
             return;
         }
 
-        loadingScene = manager.RequestSceneLoad(sceneName);
+        loadingScene = manager.RequestSceneLoad(sceneName, savePosition, actorInside.transform);
     }
 
     /// <summary>Configuration hook for portals created with a generated room.</summary>

@@ -20,9 +20,15 @@ public sealed class GlobalSceneManager : MonoBehaviour
     private CanvasGroup fadeGroup;
     private Coroutine activeFade;
     private bool sceneLoadInProgress;
+    private bool returnPositionSaved;
+    private bool restoreReturnPositionOnLoad;
+    private string returnSceneName;
+    private Vector3 returnPosition;
+    private Quaternion returnRotation;
 
     public bool IsReady { get { return enabled && fadeCanvas != null && fadeGroup != null; } }
     public bool IsLoadingScene { get { return sceneLoadInProgress; } }
+    public bool HasSavedReturnPosition { get { return returnPositionSaved; } }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
@@ -55,6 +61,12 @@ public sealed class GlobalSceneManager : MonoBehaviour
     /// <summary>Requests a single-mode scene load, protected by the shared transition lock.</summary>
     public bool RequestSceneLoad(string sceneName)
     {
+        return RequestSceneLoad(sceneName, false, null);
+    }
+
+    /// <summary>Loads a scene and optionally saves the actor's current point for a later return.</summary>
+    public bool RequestSceneLoad(string sceneName, bool savePosition, Transform actorToSave = null)
+    {
         if (sceneLoadInProgress || string.IsNullOrWhiteSpace(sceneName))
             return false;
 
@@ -70,9 +82,68 @@ public sealed class GlobalSceneManager : MonoBehaviour
         if (!RoomTeleport.TryBeginExternalTransition())
             return false;
 
+        if (savePosition && !SaveReturnPosition(actorToSave))
+        {
+            RoomTeleport.EndExternalTransition();
+            return false;
+        }
+
         sceneLoadInProgress = true;
         StartCoroutine(LoadSceneRoutine(sceneName));
         return true;
+    }
+
+    /// <summary>Saves the current scene and position for a later return from any system.</summary>
+    public bool SaveReturnPosition(Transform actor = null)
+    {
+        if (actor == null)
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null)
+                actor = player.transform;
+        }
+
+        if (actor == null)
+        {
+            Debug.LogWarning("No se pudo guardar el retorno: no se encontró el actor ni un objeto con tag Player.", this);
+            return false;
+        }
+
+        returnSceneName = SceneManager.GetActiveScene().name;
+        returnPosition = actor.position;
+        returnRotation = actor.rotation;
+        returnPositionSaved = true;
+        return true;
+    }
+
+    /// <summary>Returns to the scene and position saved by SaveReturnPosition.</summary>
+    public bool RequestReturnToSavedPosition()
+    {
+        if (!returnPositionSaved)
+        {
+            Debug.LogWarning("No hay una posición guardada para volver.", this);
+            return false;
+        }
+
+        if (sceneLoadInProgress)
+            return false;
+
+        if (SceneManager.GetActiveScene().name == returnSceneName)
+        {
+            if (!RoomTeleport.TryBeginExternalTransition())
+                return false;
+
+            sceneLoadInProgress = true;
+            StartCoroutine(RestorePositionInCurrentSceneRoutine());
+            return true;
+        }
+
+        restoreReturnPositionOnLoad = true;
+        if (RequestSceneLoad(returnSceneName))
+            return true;
+
+        restoreReturnPositionOnLoad = false;
+        return false;
     }
 
     /// <summary>Oscurece y espera a que termine el fundido.</summary>
@@ -106,6 +177,7 @@ public sealed class GlobalSceneManager : MonoBehaviour
 
         if (loadOperation == null)
         {
+            restoreReturnPositionOnLoad = false;
             yield return FadeAndWait(0f);
             FinishSceneLoad();
             yield break;
@@ -116,8 +188,59 @@ public sealed class GlobalSceneManager : MonoBehaviour
 
         // Let scene Start methods finish before revealing the new scene.
         yield return null;
+        if (restoreReturnPositionOnLoad && SceneManager.GetActiveScene().name == returnSceneName)
+            yield return RestoreSavedPositionRoutine();
         yield return FadeAndWait(0f);
         FinishSceneLoad();
+    }
+
+    private IEnumerator RestorePositionInCurrentSceneRoutine()
+    {
+        yield return FadeAndWait(1f);
+        yield return RestoreSavedPositionRoutine();
+        yield return FadeAndWait(0f);
+        FinishSceneLoad();
+    }
+
+    private IEnumerator RestoreSavedPositionRoutine()
+    {
+        GameObject player = null;
+        const int maxWaitFrames = 120;
+        for (int frame = 0; frame < maxWaitFrames && player == null; frame++)
+        {
+            player = GameObject.FindGameObjectWithTag("Player");
+            if (player == null)
+                yield return null;
+        }
+
+        if (player == null)
+        {
+            Debug.LogWarning("No se pudo restaurar la posición: no apareció ningún objeto con tag Player.", this);
+            restoreReturnPositionOnLoad = false;
+            yield break;
+        }
+
+        Transform playerTransform = player.transform;
+        playerTransform.SetPositionAndRotation(returnPosition, returnRotation);
+
+        Rigidbody2D[] bodies2D = player.GetComponentsInChildren<Rigidbody2D>(true);
+        for (int i = 0; i < bodies2D.Length; i++)
+        {
+            bodies2D[i].linearVelocity = Vector2.zero;
+            bodies2D[i].angularVelocity = 0f;
+        }
+
+        Rigidbody[] bodies3D = player.GetComponentsInChildren<Rigidbody>(true);
+        for (int i = 0; i < bodies3D.Length; i++)
+        {
+            bodies3D[i].linearVelocity = Vector3.zero;
+            bodies3D[i].angularVelocity = Vector3.zero;
+        }
+
+        Physics2D.SyncTransforms();
+        Physics.SyncTransforms();
+        returnPositionSaved = false;
+        restoreReturnPositionOnLoad = false;
     }
 
     private void FinishSceneLoad()
