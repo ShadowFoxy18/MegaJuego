@@ -136,10 +136,62 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: oneSide
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: backIdleAnimation
+      value: 
+      objectReference: {fileID: 7400000, guid: 4677c6bba68ab0d488a8256b65dce753, type: 2}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: leftIdleAnimation
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: animatorController
+      value: 
+      objectReference: {fileID: 9100000, guid: b93a7005e8ee9324887e0e145d219dce, type: 2}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: frontIdleAnimation
+      value: 
+      objectReference: {fileID: 7400000, guid: 2f077eb606ee9e44ebab8e768cd7716b, type: 2}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: rightIdleAnimation
+      value: 
+      objectReference: {fileID: 7400000, guid: 6867739d6c93f6b4a9e91bc4990fa09e, type: 2}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: backMovementAnimation
+      value: 
+      objectReference: {fileID: 7400000, guid: 40bce9ac566ba40469b52d6a5ab25f35, type: 2}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: leftMovementAnimation
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: frontMovementAnimation
+      value: 
+      objectReference: {fileID: 7400000, guid: f7528343dd560d64aaa0150dff7501aa, type: 2}
+    - target: {fileID: 995858306274338515, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: rightMovementAnimation
+      value: 
+      objectReference: {fileID: 7400000, guid: 937329d143cc07341921822b4954b0ba, type: 2}
+    - target: {fileID: 5645796717914585902, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -536004750, guid: 8288115c9d6e5914aa9e674081e6f940, type: 3}
+    - target: {fileID: 5710811199499929181, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62
+      objectReference: {fileID: 0}
     - target: {fileID: 6474028740181606941, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8175087331734798230, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: b93a7005e8ee9324887e0e145d219dce, type: 2}
     - target: {fileID: 9070328106950459779, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 88.580345
