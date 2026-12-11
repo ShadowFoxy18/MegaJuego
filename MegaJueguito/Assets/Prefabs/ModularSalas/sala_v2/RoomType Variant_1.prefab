@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1618914584973974573, guid: 993c7cba3df34ad40be514f5bb11c642, type: 3}
       propertyPath: m_Name
-      value: RoomType Variant
+      value: RoomType Variant_1
       objectReference: {fileID: 0}
     - target: {fileID: 2832540395517885023, guid: 993c7cba3df34ad40be514f5bb11c642, type: 3}
       propertyPath: m_LocalPosition.x

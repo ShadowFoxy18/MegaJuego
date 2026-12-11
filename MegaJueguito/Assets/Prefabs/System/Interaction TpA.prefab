@@ -222,6 +222,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8df693574133472ab5811a931fd17f3b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  orientation: 0
   destination: {fileID: 0}
   destinationInteractionSensor: {fileID: 0}
   blackHoldDuration: 0.15
@@ -305,7 +306,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1363883566791644612, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
       propertyPath: m_Radius
-      value: 0.92
+      value: 1.64
       objectReference: {fileID: 0}
     - target: {fileID: 5038044684995071503, guid: 5d0593ae1b5b651488cb886512fc655b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -491,4 +492,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7878350319992209165, guid: f60bb626b2fd9a0419cdfc1a19db485d, type: 3}
   m_PrefabInstance: {fileID: 4548163633861391351}
   m_PrefabAsset: {fileID: 0}
-
