@@ -188,6 +188,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7152196637266392194, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
+      propertyPath: timeToMaxSpeed
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 8175087331734798230, guid: 0ecb50cfa9d961b499fb67051c9950b8, type: 3}
       propertyPath: m_Controller
       value: 

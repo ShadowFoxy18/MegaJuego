@@ -1338,8 +1338,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 063493a7f0faf3d4db78c652eae59e36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  timeToMaxSpeed: 0.75
+  accelerationCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   movementTarget: {fileID: 429182761}
-  moveSpeed: 10
+  moveSpeed: 20
   inputActions: {fileID: -944628639613478452, guid: 1806ed857924bd44b95c2ca24ad46515, type: 3}
 --- !u!114 &97706315
 MonoBehaviour:
@@ -1358,9 +1383,9 @@ MonoBehaviour:
   target: {fileID: 429182761}
   cameraOffset: {x: -3.5968, y: 2.0608, z: 0}
   targetHeight: 0.8
-  minimumVerticalAngle: -70
-  maximumVerticalAngle: 40
-  characterRotationDelay: 0.25
+  minimumVerticalAngle: -30
+  maximumVerticalAngle: 30
+  characterRotationDelay: 0.12
   characterRotationCurve:
     serializedVersion: 2
     m_Curve:
@@ -1396,38 +1421,20 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
+      inSlope: 1
+      outSlope: 1
+      tangentMode: 34
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.46384612
-      value: 0.17813185
-      inSlope: 1.0000001
-      outSlope: 1.0000001
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.708209
-      value: 0.7833516
-      inSlope: 1.8696716
-      outSlope: 1.8696716
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.25745955
-    - serializedVersion: 3
       time: 1
       value: 1
-      inSlope: -0
-      outSlope: -0
-      tangentMode: 0
+      inSlope: 1
+      outSlope: 1
+      tangentMode: 34
       weightedMode: 0
-      inWeight: 0.84249794
+      inWeight: 0
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
@@ -20023,6 +20030,7 @@ MonoBehaviour:
   playerInputActions: {fileID: -944628639613478452, guid: 1806ed857924bd44b95c2ca24ad46515, type: 3}
   interactActionPath: DungeonMovement/Interact
   sceneName: Dungeon
+  savePosition: 0
 --- !u!136 &773012340006
 CapsuleCollider:
   m_ObjectHideFlags: 0

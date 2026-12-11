@@ -129,6 +129,7 @@ public class MovementEnemy : MovementBehavior
 
     private void StopMotion()
     {
+        ResetMovementAcceleration();
         if (body == null) return;
         body.linearVelocity = Vector2.zero;
         body.angularVelocity = 0f;

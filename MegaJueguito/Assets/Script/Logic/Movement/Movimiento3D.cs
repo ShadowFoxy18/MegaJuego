@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 /// Movimiento 3D relativo a la orientación del personaje.
 /// La cámara controla el giro del personaje; este componente solo procesa movimiento.
 /// </summary>
-public class Movimiento3D : MonoBehaviour
+public class Movimiento3D : MovementBehavior
 {
     [Header("Movimiento")]
     [SerializeField] private Transform movementTarget;
@@ -79,8 +79,9 @@ public class Movimiento3D : MonoBehaviour
         }
 
         Vector3 direction = targetRotation * localDirection;
-        direction = Vector3.ProjectOnPlane(direction, Vector3.up).normalized * moveInput.magnitude;
-        Vector3 nextPosition = movementTarget.position + direction * moveSpeed * Time.fixedDeltaTime;
+        direction = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
+        float currentSpeed = GetSpeedForMovement(moveSpeed, moveInput.magnitude, Time.fixedDeltaTime);
+        Vector3 nextPosition = movementTarget.position + direction * currentSpeed * Time.fixedDeltaTime;
 
         if (targetRigidbody != null)
             targetRigidbody.MovePosition(nextPosition);
