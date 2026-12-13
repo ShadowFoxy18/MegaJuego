@@ -1,13 +1,13 @@
 # Mapa de scripts de combate y dependencias
 
 **Proyecto:** MegaJuego / Aetherion: The Ethereal Tower  
-**Revisión:** 10 de diciembre de 2026  
+**Revisión:** 13 de diciembre de 2026
 **Alcance:** scripts de combate y sistemas externos que deberían entregar datos o abrir el combate.  
-**Método:** lectura estática de scripts, prefabs, escena, Build Settings y documentación. No se ejecutó el combate; la solicitud de fase 1 sí se comprobó en el Editor.
+**Método:** lectura estática de scripts, prefabs, escena, Build Settings y documentación; además, Play Mode en `CombatZone` para validar el bucle mínimo de combate físico.
 
 ## 1. Lectura rápida del estado
 
-El proyecto tiene piezas separadas para crear participantes, ordenar turnos y pedir decisiones. Todavía no hay un recorrido conectado desde un encuentro de la dungeon hasta un golpe que reduzca la vida de un objetivo.
+`CombatZone` ya ejecuta un encuentro de prueba completo: crea un aliado temporal, recibe tres Slimes, espera la acción del jugador, aplica daño, permite contraataques de IA y muestra victoria. Sigue siendo un MVP de prueba: la entrada desde la dungeon y la party real todavía no están conectadas.
 
 ```text
 MENÚ / TRANSICIÓN DE ESCENA
@@ -21,25 +21,25 @@ WfcDungeonGenerator ──> catálogo ──> solver/director ──> builder
         └──────────────> SceneTransitionInteractor / DungeonFloorExit
                          No crea encuentros ni llama a StartCombat
 
-COMBATZONE · PRUEBA DE FASE 1
-CombatEncounterTestSender ──RequestEncounter(id)──> EventSystem
-                                      └── emite EncounterRequested
-                                          (no inicia aún el combate)
+COMBATZONE · MVP DE PRUEBA
+CombatDebugPartyBootstrap ──> Human temporal ──> PartyManager
+CombatMvpController ──> EventSystem.StartCombat(Encounter_Phase3Test)
+                                      └── CombatDirector
+                                           ├── IA enemiga automática
+                                           └── espera ataque básico del jugador
 
-COMBATE (flujo disponible, pero sin llamada encontrada)
-EventSystem.StartCombat(oleadas)
+COMBATE (preparación y ataque físico manual)
+EventSystem.StartCombat(CombatEncounterDefinition)
   ├─ PartyManager.GetCombatUnits()
   ├─ instancia CombatSystem.prefab
-  ├─ CombatDirector.SetProtagonist(aliados)
-  └─ CombatDirector.InitializeCombat(oleadas)
+  └─ CombatDirector.ReceiveEncounter(aliados, oleadas)
        ├─ TurnQueue: orden por AV
        ├─ ITurnAgent: pide una decisión
-       └─ TurnAction: se registra en log, todavía no se ejecuta
+       └─ TurnAction.Attack: calcula daño físico, reduce vida y puede retirar al derrotado
 
 DAÑO / VIDA
 Character.GetAttackStats + Character.GetDefenseStats
-  └─ DamageManager.CalculateDamage existe, pero no tiene llamadas
-Character._health existe, pero no tiene API pública de daño/derrota
+  └─ DamageManager.CalculateDamage ──> Character.TakeDamage / IsDefeated
 ```
 
 ## 2. Scripts de combate
@@ -47,27 +47,27 @@ Character._health existe, pero no tiene API pública de daño/derrota
 | Script | Responsabilidad actual | Estado / conexión |
 | --- | --- | --- |
 | [`EventSystem.cs`](../../Assets/Script/Logic/EventSystem.cs) | Recibe solicitudes identificadas de encuentro; conserva además el método que toma oleadas, consulta `PartyManager`, instancia el prefab y llama al director. | La solicitud de fase 1 ya está conectada al emisor manual de prueba de `CombatZone`. No encontré un llamador de `StartCombat()` ni un emisor conectado desde la dungeon. No cambia escenas. |
-| [`CombatDirector.cs`](../../Assets/Script/Logic/CombatLogic/CombatDirector.cs) | Registra equipos, mantiene unidades y oleadas, construye `BattleContext`, pide una acción al agente y elimina unidades. | La decisión solo se escribe en el log. No hay resolución de `Attack`, selección interactiva, daño, muerte ni eventos de resultado completos. No encontré llamadas a `ProcessTurn()`. |
+| [`CombatDirector.cs`](../../Assets/Script/Logic/CombatLogic/CombatDirector.cs) | Registra equipos/oleadas, avanza la cola hasta una acción manual del protagonista, procesa los turnos de IA y resuelve `Attack` físico básico. | Aplica daño, actualiza vida y retira derrotados; comunica victoria/derrota. Los aliados sin agente se tratan como controlados por el jugador. |
 | [`TurnQueue.cs`](../../Assets/Script/Logic/CombatLogic/TurnQueue.cs) | Calcula AV inicial desde velocidad; selecciona el valor actual más bajo, avanza el resto y reinicia al actor. | Base reutilizable para iniciativa. No encontré quién la avance desde el director. Los efectos de velocidad/retraso aún no se conectan a la cola. |
-| [`ITurnAgent.cs`](../../Assets/Script/Logic/CombatLogic/ITurnAgent.cs) | Contrato `DecideAction(BattleContext)`. | La IA lo implementa; no encontré agente para el jugador. |
+| [`ITurnAgent.cs`](../../Assets/Script/Logic/CombatLogic/ITurnAgent.cs) | Contrato `DecideAction(BattleContext)`. | La IA enemiga lo implementa. El jugador toma su acción desde el controlador temporal de prueba, sin `ITurnAgent`. |
 | [`EnemyBrain.cs`](../../Assets/Script/Logic/CombatLogic/EnemyBehavior/EnemyBrain.cs) | Flujo base de IA: elegir objetivo y construir acción. | Devuelve `TurnAction`; no aplica sus efectos. |
 | [`EnemyBrainFactory.cs`](../../Assets/Script/Logic/FactoryCharacter/EnemyBrainFactory.cs) | Crea IA según alineamiento; actualmente hay básica, legal malvada y caótica malvada. | Los demás alineamientos usan la IA básica. |
 | [`CombatUnit.cs`](../../Assets/Script/Logic/CombatLogic/EnemyBehavior/CombatUnit.cs) | Paquete de participante, agente, equipo y referencia visual. | `VisualRepresentation` no se asigna ni se consume en el flujo revisado. |
 | [`TurnTypes.cs`](../../Assets/Script/Logic/StructCode/TurnTypes.cs) | Define equipos, `ITurnParticipant`, AV, tipos de acción, `TurnAction` y `BattleContext`. | `ActionType` ya enumera Attack, Guard, Investigate, UseItem y Flee; no hay resolutores para esas acciones. |
 | [`ActionMoment.cs`](../../Assets/Script/Logic/CombatLogic/ActionMoment.cs) | — | Plantilla vacía; no participa en el combate. |
-| [`DamageManager.cs`](../../Assets/Script/Logic/CombatLogic/DamageManager.cs) | Calcula daño con estadísticas atacante/defensor. | No encontré llamadas a `CalculateDamage()`. El factor elemental devuelve siempre 1. La fórmula y la convención de resistencias necesitan revisión antes de usarla como daño definitivo. |
+| [`DamageManager.cs`](../../Assets/Script/Logic/CombatLogic/DamageManager.cs) | Calcula el daño base físico y aplica defensa, mitigación y resistencia. | Lo llama `CombatDirector` al resolver `Attack`. La parte elemental sigue neutra; el sistema es provisional y no representa el balance final. |
 
 ## 3. Datos, personajes y fábricas conectados al combate
 
 | Script / asset | Para qué sirve | Situación encontrada |
 | --- | --- | --- |
-| [`Character.cs`](../../Assets/Script/Characters/Character.cs) | Datos de participante y generación de estadísticas desde raza y clase. Implementa `ITurnParticipant.Speed`. | Tiene `_health`, pero es protegido y no hay método público para recibir daño, quedar derrotado o notificarlo. `GetAttackStats()` deja varios valores como placeholders. |
+| [`Character.cs`](../../Assets/Script/Characters/Character.cs) | Datos de participante y generación de estadísticas desde raza y clase. Implementa `ITurnParticipant.Speed`. | Expone vida actual/máxima, estado de derrota y `TakeDamage()`. `GetAttackStats()` conserva los multiplicadores básicos como placeholders. |
 | [`CharacterView.cs`](../../Assets/Script/Characters/CharacterView.cs) | Enlaza un GameObject con un objeto `Character` en tiempo de ejecución. | `PartyManager` lo necesita, pero no encontré su GUID de script en `Player.prefab`; debe confirmarse cómo se crea/enlaza cada personaje de la party. |
 | [`PartyManager.cs`](../../Assets/Script/Logic/PartyBehavior/PartyManager.cs) | Mantiene party y transforma sus miembros a `CombatUnit`. | `actualParty` está vacío en `CombatZone`. No encontré llamadas a `ChangeParty()`. Busca `ITurnAgent` en el mismo objeto que `CharacterView`; si falta, el director avisa y después omite el turno de esa unidad. Usa `DontDestroyOnLoad` aunque su instancia serializada está en `CombatZone`. |
 | [`Stats.cs`](../../Assets/Script/Logic/StructCode/Stats.cs) | Estructuras `AttackerStats` y `DefenderStats`. | Ya tienen campos de Maestría, anomalía, vulnerabilidad y penetración, pero los efectos de estados aún son placeholders. |
 | [`SkillData.cs`](../../Assets/Script/Logic/ScriptableScripts/SkillData.cs) | Debería describir habilidades usadas por `TurnAction`. | Está vacío; el campo `skill` todavía no transporta reglas de ataque. |
-| [`NpcData.cs`](../../Assets/Script/Logic/ScriptableScripts/NpcData.cs) | Datos de NPC: nombre, nivel, raza, clase, alineamiento y arma. | Hay el tipo de dato, pero no encontré assets de `NPCData`/encuentro/oleadas en `Assets/Data`. |
-| [`CharacterFactory.cs`](../../Assets/Script/Logic/FactoryCharacter/CharacterFactory.cs) | Construye un `Character` a partir de `NPCData`. | Actualmente instancia siempre `Goblin`; no encontré llamadas a la fábrica. |
+| [`NpcData.cs`](../../Assets/Script/Logic/ScriptableScripts/NpcData.cs) | Datos de NPC: nombre, nivel, raza, clase, alineamiento y arma. | Hay 14 assets `NPCData` asociados al catálogo, con RaceData individual y ClassData compartida. |
+| [`CharacterFactory.cs`](../../Assets/Script/Logic/FactoryCharacter/CharacterFactory.cs) | Construye un `Character` a partir de `NPCData`. | Actualmente instancia siempre `Goblin`; la fábrica ya se usa desde `EnemyFactory` al preparar una definición de encuentro. |
 | [`NPCFactory.cs`](../../Assets/Script/Logic/FactoryCharacter/NPCFactory.cs) | Une el personaje fabricado con un `EnemyBrain` en `CombatUnit`. | No encontré llamadas. El arma inicial está pendiente/comentada y no se asigna representación visual. |
 | [`RaceData.cs`](../../Assets/Script/Logic/ScriptableScripts/RaceData.cs), [`ClassData.cs`](../../Assets/Script/Logic/ScriptableScripts/ClassData.cs) | Definen atributos base, resistencias, afinidades y escalados. | Hay assets de Humano y Guerrero. La fórmula de daño debe fijar cómo se interpreta resistencia neutral respecto a los valores que generan estos datos. |
 | [`WeaponData.cs`](../../Assets/Script/Logic/ScriptableScripts/WeaponData.cs), [`ElementType.cs`](../../Assets/Script/Logic/StructCode/Elements/ElementType.cs) | Datos de arma y enumeración de elementos. | Son datos base; no hay conexión de arma/elemento con la acción mínima de ataque. |
@@ -145,7 +145,7 @@ El documento también enumera correctamente la falta de ejecución de acciones, 
 - `PartyManager.TryGetCombatUnits()` valida y devuelve la party preparada. `actualParty` se puede llenar en el Inspector y el manager intenta registrarla en `Awake`; también sigue disponible `ChangeParty()` para un futuro selector/guardado.
 - `EventSystem.StartCombat(CombatEncounterDefinition)` recibe la definición, solicita el encuentro, obtiene aliados, construye las oleadas y busca `CombatDirector` dentro del prefab de combate.
 - `CombatDirector.ReceiveEncounter()` valida ambos equipos antes de registrarlos, guarda las oleadas y expone el ID y los recuentos recibidos. Rechaza inicializaciones duplicadas o datos incompletos. No ejecuta `ProcessTurn()`.
-- En `CombatEncounterTestSender` se añadió el campo `Encounter Definition` y el comando de Inspector **Fase 2 → Preparar encuentro y entregar datos**. El comando anterior de fase 1 se mantiene.
+- En `CombatEncounterTestSender` están los comandos de Inspector para fase 1, preparar el encuentro y avanzar el siguiente turno. El encuentro de prueba usa Slimes como primera oleada.
 - **Compilación en Unity:** el último ciclo de compilación terminó con `Tundra build success`; no aparecieron errores C#. Continúan dos avisos ajenos a esta fase: el campo `_name` duplicado en `Goblin` y una API obsoleta en un ejemplo de LeanTween.
 - **Bloqueo para validar una transferencia real:** la party de `CombatZone` sigue vacía. No hay llamadas de proyecto a `ChangeParty()` ni a `CharacterView.SetCharacter()`, por lo que ningún personaje aliado válido llega a `PartyManager`. Tampoco hay assets `NPCData`/encuentro preparados. No se asignaron personajes ni estadísticas inventadas para forzar la prueba.
 - Al preparar un encuentro desde el emisor, el Inspector debe tener asignados `EventSystem` y `CombatEncounterDefinition`; el asset debe tener oleadas con NPCs completos, y `PartyManager` una party con `CharacterView` ya inicializados. Hasta completar esa última dependencia, la validación debe detenerse con un mensaje claro de party vacía.
@@ -158,14 +158,37 @@ El documento también enumera correctamente la falta de ejecución de acciones, 
 - Se detectan dos objetos con `PartyManager`: uno en el grupo principal y otro bajo `Enemy`. Ambos tienen `actualParty` vacío. Como usan un singleton, el segundo se destruirá al iniciar si el primero ya estableció `Instance`; conviene dejar un solo propietario de la party.
 - El `EventSystem` que usa `CombatEncounterTestSender` es una instancia del prefab `Assets/Prefabs/System/EventSystem.prefab`; el `EventSystem` UI de Unity es otro componente distinto.
 - Se añadió el bool `debugMode` al `EventSystem` (activado inicialmente en el prefab). Esa única opción se propaga al `CombatDirector` y controla los logs de solicitud, nombres de equipos/oleadas, registro de unidades, actor y decisión propuesta, bajas y resultado. Los errores y avisos de configuración se mantienen visibles aunque debug esté apagado.
-- Las decisiones siguen siendo solo propuestas: `CombatDirector.ProcessTurn()` registra la acción, pero no la ejecuta. No encontré una llamada activa a `ProcessTurn()`, de modo que la parte de logs de turnos aparecerá cuando se conecte el avance de la cola.
+- Las decisiones siguen llegando desde agentes; el cambio de fase 3 añade resolución para `Attack` físico y un comando de Inspector para avanzar un turno manualmente. No hay bucle de turnos activo.
 - La fase de transferencia continúa sin una prueba integral: `actualParty` está vacía y no se encontró ningún uso de `CharacterView.SetCharacter()` ni de `PartyManager.ChangeParty()`. El grupo `Enemy` de la escena no reemplaza `CombatEncounterDefinition` ni las unidades `CombatUnit`.
 
 ## 13. Catálogo de enemigos por mundo y región
 
-- El módulo está en `Assets/Script/Logic/CombatLogic/Catalog/EnemyCatalog.cs` y su asset en `Assets/Data/Combat/Catalog/EnemyCatalog.asset`.
+- El módulo está en `Assets/Script/Logic/CombatLogic/Catalog/EnemyCatalog.cs` y su asset en `Assets/Data/Combat/EnemyCatalog.asset`.
 - El asset contiene enemigos Comunes y de World 1, World 2 y World 3. La distribución actual de la captura se ha asignado provisionalmente como Slimes → Comunes, Forest → World 1, Frozen → World 2 y Castle → World 3; se puede reorganizar en el Inspector.
 - Cada ficha conserva el nombre, región, referencia a su asset `NPCData`, `Objetos`, `CD` como texto literal y una lista `Obj`. `CD` no se interpreta ni transforma porque su significado aún no se ha definido.
 - `GetEnemiesForWorld(world)` combina los comunes con el mundo elegido, `GetEnemiesByRegion(region)` filtra por bioma, `GetAllEnemies()` devuelve todas las fichas y `GetCombatDataForWorld()` devuelve solo los NPCData completos.
-- `Assets/Data/Combat/Catalog/NPCData/` contiene un asset `NPCData` por cada uno de los 14 enemigos. Por ahora solo tienen nombre y nivel base 1; raza, clase y arma siguen sin asignar. `TrueNeutral` es un alineamiento provisional para la ficha, no una decisión de diseño.
+- `Assets/Data/Combat/NPCData/` contiene un asset `NPCData` para cada uno de los 14 enemigos. Sus RaceData están en `Assets/Data/RaceData/Enemies/` y comparten `ClassData` Seres Etéreos. El nivel permanece en 1 y las armas/alineamientos siguen provisionales.
 - `GetCombatDataForWorld()` omite NPCData incompletos hasta que tengan nombre, raza y clase; así no se pasan por error a la fábrica actual de encuentros.
+
+## 14. Fase 3: resolución del ataque físico básico
+
+- `Character` ahora inicializa vida actual y máxima, expone `CurrentHealth`, `MaxHealth`, `IsDefeated` y ofrece `TakeDamage()`.
+- Una lista vacía de resistencias ahora significa resistencia neutral (0), evitando que `1 - resistencia` convierta la neutralidad en inmunidad.
+- `CombatDirector.ProcessTurn()` resuelve decisiones `Attack`: valida que el objetivo exista y sea rival, obtiene estadísticas físicas, calcula daño, resta vida y elimina la unidad si llega a 0.
+- Se añadió el comando de Inspector **Fase 3 / Resolver siguiente turno** para avanzar manualmente la cola mientras se depura. Las acciones distintas de `Attack` siguen sin resolutor.
+- `DamageManager` aplica el daño aditivo dentro del daño base y usa el factor de defensa de `Formula de daño.xlsx`: `(NivelAtq + 20) / ((NivelDef + 20) * (Defensa - ReducciónDef) + (NivelAtq + 20))`. `Character.GetDefenseStats()` convierte la Defensa de RaceData (puntos) a fracción para la fórmula (p. ej. 60 → 0.60). La fórmula elemental sigue fuera de este MVP.
+- Se añadió `CombatDebugPartyBootstrap` al objeto existente `CombatEncounterTestSender` de `CombatZone`. Al iniciar, crea un `Human` nivel 1 con `HumanData` y `WarriorData`, añade/reutiliza `CharacterView` y entrega el objeto a `PartyManager.ChangeParty()`. No define estadísticas ni un héroe definitivo.
+- El encuentro de prueba usa `Encounter_Phase3Test` con tres Slimes. El controlador temporal avanza la cola automáticamente hasta el turno del jugador y resuelve los contraataques de IA tras cada golpe.
+- **Compilación:** `Tundra build success`, sin errores C#. Persisten avisos de compilación preexistentes en `Goblin._name` y un ejemplo de LeanTween.
+- **Prueba manual en Unity:** el encuentro arranca con `CombatTestAlly` a 750/750 PV y tres Slimes a 89/89 PV. Un ataque básico derrota a un Slime; la IA responde y baja la vida del aliado (p. ej. 750 → 738 PV); el botón reaparece para el siguiente turno. Al derrotar al tercero, la interfaz muestra `Victoria`.
+- **Avisos en Play Mode:** sigue apareciendo `DontDestroyOnLoad only works for root GameObjects or components on root GameObjects`. No bloquea el combate en la escena actual, pero debe resolverse antes de depender de persistencia/cambios de escena.
+- **Límite:** el aliado se crea solo para probar, el panel es `OnGUI` temporal y los tres Slimes se usan para permitir contraataques. El daño de la unidad temporal puede derrotar a cada Slime de un golpe; no se ha balanceado.
+
+## 15. MVP jugable del combate físico
+
+- `CombatMvpController` se inicia en Play Mode, llama a `EventSystem.StartCombat()` y muestra el estado, PV de unidades, turno pendiente y botón de ataque básico.
+- `CombatDebugPartyBootstrap` construye un Humano nivel 1 con `HumanData` y `WarriorData`, inicializa `CharacterView` y entrega el único aliado a `PartyManager`. No cambia los assets de personaje ni las estadísticas globales.
+- `CombatDirector` ejecuta la IA hasta el turno de un protagonista sin agente, acepta el ataque desde la interfaz, valida objetivo/equipo/vida, calcula daño y continúa la cola hasta la siguiente acción del jugador o el final.
+- La definición de prueba tiene tres instancias del NPC `Slimes`; el código les asigna nombres únicos (`Slimes`, `Slimes_2`, `Slimes_3`).
+- El aviso de falta de `ITurnAgent` para el protagonista se eliminó: es una entrada de jugador intencionada. Un enemigo que carezca de agente sí genera advertencia.
+- **Fuera de este MVP:** iniciar el encuentro desde una sala de Dungeon, pasar la party real, mostrar modelos/animaciones de combate, persistir y restaurar el estado de sala, interfaz final y balance de valores.

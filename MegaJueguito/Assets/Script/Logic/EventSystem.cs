@@ -8,6 +8,8 @@ public class EventSystem : MonoBehaviour
     [SerializeField, Tooltip("Muestra el recorrido del encuentro, participantes y decisiones propuestas en la consola.")]
     private bool debugMode = true;
 
+    public CombatDirector ActiveCombatDirector { get; private set; }
+
     /// <summary>Se emite cuando un sistema solicita iniciar un encuentro.</summary>
     public event Action<string> EncounterRequested;
 
@@ -128,6 +130,8 @@ public class EventSystem : MonoBehaviour
             Destroy(combatZone);
             return false;
         }
+
+        ActiveCombatDirector = director;
 
         int enemyCount = 0;
         foreach (Dictionary<string, CombatUnit> wave in enemyWaves)

@@ -1,8 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Emisor temporal para comprobar la comunicación con EventSystem desde el Inspector.
-/// No crea unidades ni inicia el combate real.
+/// Emisor temporal para preparar un encuentro y avanzar turnos desde el Inspector.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class CombatEncounterTestSender : MonoBehaviour
@@ -45,5 +44,17 @@ public sealed class CombatEncounterTestSender : MonoBehaviour
         }
 
         eventSystem.StartCombat(encounterDefinition);
+    }
+
+    [ContextMenu("Fase 3/Avanzar siguiente turno")]
+    public void ProcessNextCombatTurn()
+    {
+        if (eventSystem == null || eventSystem.ActiveCombatDirector == null)
+        {
+            Debug.LogError("Primero prepara un encuentro válido para poder avanzar un turno.", this);
+            return;
+        }
+
+        eventSystem.ActiveCombatDirector.ProcessTurn();
     }
 }

@@ -12,13 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4917ff51b5ca18545bc20ead6ed15766, type: 3}
   m_Name: EtherealBeings
   m_EditorClassIdentifier: 
-  className: Seres Etéreos
-  afinityType: 0800000008000000
-  resistenceElements: []
-  baseAttackMultiplier: 1
-  baseDefenseMultiplier: 1
-  baseHealthMultiplier: 1
-  baseSpeedMultiplier: 1
-  baseMitigation: 0
-  baseMaestry: 10
+  className: "Seres Et\xE9reos"
+  afinityType: 
+  resistenceElements:
+  - elementsType: 06000000
+    resistanceValue: 1.2
+  - elementsType: 07000000
+    resistanceValue: 0.8
+  baseAttackMultiplier: 1.35
+  baseDefenseMultiplier: 1.2
+  baseHealthMultiplier: 2.54
+  baseSpeedMultiplier: 1.3
+  baseMitigation: 0.05
+  baseMaestry: 150
   baseAnomalyMultiplier: 1

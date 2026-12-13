@@ -1,17 +1,20 @@
+using UnityEngine;
+
 public class DamageManager
 {
     public float CalculateDamage(AttackerStats atk, DefenderStats def)
     {
-        float baseDamage = GetBaseDamage(atk);
+        float baseDamage = GetBaseDamage(atk, def);
         float resistenceMultiplier = GetResistenceMultiplier(atk, def);
         float elementalMultiplier = GetElementalFactor(atk);
 
-        return (baseDamage * resistenceMultiplier * elementalMultiplier) + atk.additiveDamage + def.additiveDamage;
+        return Mathf.Max(0f, baseDamage * resistenceMultiplier * elementalMultiplier);
     }
 
-    float GetBaseDamage(AttackerStats atk)
+    float GetBaseDamage(AttackerStats atk, DefenderStats def)
     {
-        return atk.attackType * atk.baseEscalator * atk.atqMultiplier * atk.multiplierDamage;
+        return (atk.attackType * atk.baseEscalator * atk.atqMultiplier * atk.multiplierDamage) +
+               atk.additiveDamage + def.additiveDamage;
     }
 
     float GetResistenceMultiplier(AttackerStats atk, DefenderStats def)
@@ -25,18 +28,19 @@ public class DamageManager
 
     float GetDefenseFactor(AttackerStats atk, DefenderStats def)
     {
-        return (atk.level + 20) /
-            ((def.level + 20) * (0.1f + def.defense - def.reduction) * (atk.level + 20));
+        float defenseValue = def.defense - def.reduction;
+        float denominator = (def.level + 20f) * defenseValue + (atk.level + 20f);
+        return (atk.level + 20f) / Mathf.Max(0.0001f, denominator);
     }
 
     float GetVulnerabilityFactor(AttackerStats atk, DefenderStats def)
     {
-        return 1.0f - def.mitigation + atk.vulnerability;
+        return Mathf.Max(0f, 1.0f - def.mitigation + atk.vulnerability);
     }
 
     float GetResistanceFactor(AttackerStats atk, DefenderStats def)
     {
-        return 1.0f - def.elementalRes + atk.penetrationRes;
+        return Mathf.Max(0f, 1.0f - def.elementalRes + atk.penetrationRes);
     }
 
     float GetElementalFactor(AttackerStats atk)

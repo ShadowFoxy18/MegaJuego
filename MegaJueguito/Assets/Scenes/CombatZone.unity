@@ -480,6 +480,8 @@ GameObject:
   m_Component:
   - component: {fileID: 255571920}
   - component: {fileID: 255571919}
+  - component: {fileID: 321809102}
+  - component: {fileID: 321809103}
   m_Layer: 0
   m_Name: CombatEncounterTestSender
   m_TagString: Untagged
@@ -501,7 +503,44 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   eventSystem: {fileID: 2376019524964378085}
   encounterId: PruebaFase1
-  encounterDefinition: {fileID: 0}
+  encounterDefinition: {fileID: 11400000, guid: 50e49e4b9d95479ea8e0f4dea36723ff, type: 2}
+--- !u!114 &321809102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 255571918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d01a3911e0742928d9f7121cfa465c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  characterName: CombatTestAlly
+  raceData: {fileID: 11400000, guid: 09bb035b8e2e6334aa520e1782f92d0e, type: 2}
+  classData: {fileID: 11400000, guid: baa1ebfa8cda7a74ebbac1e2f2b04826, type: 2}
+  level: 1
+--- !u!114 &321809103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 255571918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f04387d4b8146a0a3330c2e179d7fd2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  eventSystem: {fileID: 2376019524964378085}
+  encounter: {fileID: 11400000, guid: 50e49e4b9d95479ea8e0f4dea36723ff, type: 2}
+  startEncounterOnPlay: 1
+  actionButtonsRoot: {fileID: 969748057}
+  enemyVisualRoot: {fileID: 1825368953}
+  healthBarPrefab: {fileID: 8091793823752669812, guid: 55cce7f7d3bb9a94abc101b9a0a85f2a, type: 3}
+  healthBarLocalOffset: {x: 0, y: 2, z: 0}
+  healthBarSize: {x: 100, y: 14}
+  healthBarWorldScale: 0.01
 --- !u!4 &255571920
 Transform:
   m_ObjectHideFlags: 0

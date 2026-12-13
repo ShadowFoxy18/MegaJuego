@@ -20,12 +20,16 @@ public abstract class Character : ITurnParticipant
     protected float _attack;
     protected float _defense;
     protected int _health;
+    protected int _maxHealth;
     protected float _speed;
     protected float _mitigation;
     protected float _anomaly;
     protected float _maestry;
 
     public float Speed => _speed;
+    public int CurrentHealth => _health;
+    public int MaxHealth => _maxHealth;
+    public bool IsDefeated => _health <= 0;
 
     protected int _equippedWeaponId = -1; // -1 = sin arma equipada
     public int EquippedWeaponId => _equippedWeaponId;
@@ -45,7 +49,8 @@ public abstract class Character : ITurnParticipant
 
         _attack = raceData.baseAttack * classData.baseAttackMultiplier;
         _defense = raceData.baseDefense * classData.baseDefenseMultiplier;
-        _health = Mathf.RoundToInt(raceData.baseHealth * classData.baseHealthMultiplier);
+        _maxHealth = Mathf.Max(1, Mathf.RoundToInt(raceData.baseHealth * classData.baseHealthMultiplier));
+        _health = _maxHealth;
         _speed = raceData.baseSpeed * classData.baseSpeedMultiplier;
 
         _mitigation = raceData.baseMitigation + classData.baseMitigation;
@@ -62,7 +67,8 @@ public abstract class Character : ITurnParticipant
 
         foreach (ElementType element in Enum.GetValues(typeof(ElementType)))
         {
-            float resistence = 1.0f;
+            // Una resistencia vacía significa neutralidad, no inmunidad.
+            float resistence = 0.0f;
 
             if (_raceResistenceElements != null)
             {
@@ -124,7 +130,8 @@ public abstract class Character : ITurnParticipant
         return new DefenderStats
         {
             level = _characterLevel,
-            defense = _defense,
+            // DamageManager usa Defensa como fracción: 60 puntos = 60% = 0.60.
+            defense = _defense / 100f,
             mitigation = _mitigation,
             reduction = 0f, // Placeholder for active status effects
             elementalRes = _resistances.ContainsKey(element) ? _resistances[element] : 1.0f,
@@ -135,5 +142,17 @@ public abstract class Character : ITurnParticipant
     public void EquipWeapon(int weaponItemId)
     {
         _equippedWeaponId = weaponItemId;
+    }
+
+    /// <summary>Aplica daño entero y devuelve la vida realmente perdida.</summary>
+    public int TakeDamage(float amount)
+    {
+        if (IsDefeated || float.IsNaN(amount) || float.IsInfinity(amount) || amount <= 0f)
+            return 0;
+
+        int requestedDamage = Mathf.Max(1, Mathf.CeilToInt(amount));
+        int appliedDamage = Mathf.Min(_health, requestedDamage);
+        _health -= appliedDamage;
+        return appliedDamage;
     }
 }

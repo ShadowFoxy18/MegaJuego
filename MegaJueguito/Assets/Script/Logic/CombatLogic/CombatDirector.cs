@@ -17,6 +17,10 @@ public class CombatDirector : MonoBehaviour
     public int AllyCount { get; private set; }
     public int EnemyCount { get; private set; }
     public bool DebugMode => debugMode;
+    public bool IsEncounterFinished => _encounterFinished;
+    public string EncounterResult { get; private set; }
+    public string AwaitingPlayerNickname { get; private set; }
+    public IReadOnlyDictionary<string, CombatUnit> Units => _units;
 
     public void SetDebugMode(bool enabled)
     {
@@ -132,7 +136,10 @@ public class CombatDirector : MonoBehaviour
 
             if (kvp.Value.Agent == null)
             {
-                Debug.LogWarning($"{kvp.Key} no tiene un ITurnAgent asignado — no podrá decidir acciones.");
+                if (team == Team.Protagonist)
+                    LogDebug($"'{kvp.Key}' queda esperando una acción del jugador.");
+                else
+                    Debug.LogWarning($"El enemigo '{kvp.Key}' no tiene un ITurnAgent asignado; se omitirá su turno.", this);
             }
 
             LogDebug($"Unidad registrada: {nickname} | equipo: {team} | velocidad: " +
@@ -170,32 +177,127 @@ public class CombatDirector : MonoBehaviour
 
     public void ProcessTurn()
     {
-        string nickname = turnQueue.ProcessNextTurn(debugMode);
-        if (nickname == null)
-        {
-            LogDebug("La cola no devolvió un actor para este paso.");
+        AdvanceUntilPlayerAction();
+    }
+
+    /// <summary>Resuelve los turnos de IA hasta que un aliado necesite una acción del jugador.</summary>
+    public void AdvanceUntilPlayerAction()
+    {
+        if (!_encounterReceived || _encounterFinished || !string.IsNullOrEmpty(AwaitingPlayerNickname))
             return;
+
+        int stepLimit = Mathf.Max(4, _units.Count * 4);
+        for (int step = 0; step < stepLimit; step++)
+        {
+            string nickname = turnQueue.ProcessNextTurn(debugMode);
+            if (nickname == null)
+            {
+                LogDebug("La cola no devolvió un actor para este paso.");
+                return;
+            }
+
+            CombatUnit unit = GetCombatUnit(nickname);
+            if (unit == null)
+            {
+                LogDebug($"El actor '{nickname}' no tiene CombatUnit asociado.");
+                continue;
+            }
+
+            LogDebug($"Empieza el turno de '{nickname}' ({unit.Team}).");
+            if (unit.Team == Team.Protagonist && unit.Agent == null)
+            {
+                AwaitingPlayerNickname = nickname;
+                LogDebug($"Esperando acción del jugador para '{nickname}'.");
+                return;
+            }
+
+            if (unit.Agent == null)
+            {
+                LogDebug($"'{nickname}' no tiene agente; se omite su turno.");
+                continue;
+            }
+
+            BattleContext context = BuildBattleContext(nickname);
+            TurnAction decision = unit.Agent.DecideAction(context);
+            LogDebug($"Acción elegida por '{nickname}': {decision.type} -> {decision.targetNickname}.");
+            ResolveAction(nickname, decision);
+
+            if (_encounterFinished)
+                return;
         }
 
-        CombatUnit unit = GetCombatUnit(nickname);
-        if (unit == null)
+        Debug.LogWarning("Se alcanzó el límite de acciones automáticas sin llegar a un turno del jugador.", this);
+    }
+
+    public bool TryPlayerBasicAttack(string targetNickname, out string error)
+    {
+        error = null;
+        if (string.IsNullOrEmpty(AwaitingPlayerNickname))
         {
-            LogDebug($"El actor '{nickname}' no tiene CombatUnit asociado.");
-            return;
+            error = "No hay un turno de aliado esperando una acción.";
+            return false;
         }
 
-        LogDebug($"Empieza el turno de '{nickname}' ({unit.Team}).");
-        if (unit.Agent == null)
+        if (!ResolveAction(AwaitingPlayerNickname,
+                new TurnAction { type = ActionType.Attack, targetNickname = targetNickname }))
         {
-            LogDebug($"'{nickname}' no tiene agente; no se ha generado una decisión.");
-            return;
+            error = "El ataque no se pudo resolver. Revisa que el objetivo siga vivo y sea enemigo.";
+            return false;
         }
 
-        BattleContext context = BuildBattleContext(nickname);
-        TurnAction decision = unit.Agent.DecideAction(context);
+        AwaitingPlayerNickname = null;
+        if (!_encounterFinished)
+            AdvanceUntilPlayerAction();
+        return true;
+    }
 
-        LogDebug($"Decisión propuesta por '{nickname}': {decision.type} -> {decision.targetNickname}. " +
-                 "La acción todavía no se ejecuta en esta fase.");
+    private bool ResolveAction(string actorNickname, TurnAction action)
+    {
+        if (action.type != ActionType.Attack)
+        {
+            LogDebug($"La acción {action.type} aún no está implementada.");
+            return false;
+        }
+
+        CombatUnit attackerUnit = GetCombatUnit(actorNickname);
+        CombatUnit defenderUnit = GetCombatUnit(action.targetNickname);
+        if (attackerUnit == null || defenderUnit == null || attackerUnit.Team == defenderUnit.Team)
+        {
+            LogDebug($"Ataque rechazado: objetivo '{action.targetNickname}' inválido o del mismo equipo.");
+            return false;
+        }
+
+        Character attacker = attackerUnit.Participant as Character;
+        Character defender = defenderUnit.Participant as Character;
+        if (attacker == null || defender == null || attacker.IsDefeated || defender.IsDefeated)
+        {
+            LogDebug("Ataque rechazado: falta Character válido o alguna unidad ya está derrotada.");
+            return false;
+        }
+
+        DamageManager damageManager = new DamageManager();
+        float calculatedDamage = damageManager.CalculateDamage(
+            attacker.GetAttackStats(),
+            defender.GetDefenseStats(ElementType.Fisico));
+        int appliedDamage = defender.TakeDamage(calculatedDamage);
+
+        LogDebug($"'{actorNickname}' golpea a '{action.targetNickname}': {appliedDamage} daño; " +
+                 $"vida {defender.CurrentHealth}/{defender.MaxHealth}.");
+
+        if (defender.IsDefeated)
+        {
+            LogDebug($"'{action.targetNickname}' ha sido derrotado.");
+            if (defenderUnit.VisualRepresentation != null)
+                defenderUnit.VisualRepresentation.SetActive(false);
+            RemoveUnit(action.targetNickname);
+        }
+        return true;
+    }
+
+    [ContextMenu("Fase 3 / Resolver siguiente turno")]
+    public void DebugProcessNextTurn()
+    {
+        AdvanceUntilPlayerAction();
     }
 
     public void RemoveUnit(string nickname)
@@ -210,12 +312,16 @@ public class CombatDirector : MonoBehaviour
             _currentWaveIndex++;
             if (TryAdvanceWave(_currentWaveIndex))
             {
+                EncounterResult = "Victoria";
+                _encounterFinished = true;
                 LogDebug("Victoria: no quedan más oleadas.");
                 ReturnToSavedPositionIfAvailable();
             }
         }
         else if (wipedTeam == Team.Protagonist)
         {
+            EncounterResult = "Derrota";
+            _encounterFinished = true;
             LogDebug("Derrota.");
             ReturnToSavedPositionIfAvailable();
         }
@@ -232,7 +338,6 @@ public class CombatDirector : MonoBehaviour
         if (_encounterFinished)
             return;
 
-        _encounterFinished = true;
         GlobalSceneManager sceneManager = GlobalSceneManager.Instance;
         if (sceneManager != null && sceneManager.HasSavedReturnPosition)
             sceneManager.RequestReturnToSavedPosition();
