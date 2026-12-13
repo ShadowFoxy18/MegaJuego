@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de progresión de NPC</title>
+<style>
+:root{color-scheme:dark;--bg:#11141c;--panel:#1b202b;--panel2:#222a37;--line:#354153;--ink:#f2f4f8;--muted:#a9b5c5;--cyan:#68d6de;--violet:#c49bff;--green:#99e6a5;--orange:#ffbd78;--red:#ff8e9b;--shadow:0 12px 30px #0005}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#34344d 0,transparent 42%),var(--bg);color:var(--ink);font:15px/1.45 Inter,Segoe UI,system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:28px 24px 60px}header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.04em;margin:0 0 7px}h2{font-size:16px;margin:0 0 14px}h3{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px}.lead{margin:0;color:var(--muted);max-width:800px}.badge{border:1px solid #675286;background:#302642;color:#dfc5ff;padding:7px 11px;border-radius:20px;white-space:nowrap;font-size:12px}.notice{border:1px solid #80673f;background:#352b1e;color:#ffe0ae;border-radius:12px;padding:12px 15px;margin-bottom:18px}.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}.panel{background:linear-gradient(160deg,#222936,#191e28);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.controls{display:grid;gap:14px}.control-block{border-top:1px solid #ffffff12;padding-top:13px}.control-block:first-child{border:0;padding:0}.field{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:10px;margin:9px 0}.field label{color:#d2d9e3;font-size:13px}.field small{display:block;color:var(--muted);font-size:11px}.field input,.field select{width:100%;background:#10151d;border:1px solid #455368;border-radius:8px;color:var(--ink);padding:8px 9px;font:inherit;font-size:13px}.field input:focus,.field select:focus{outline:2px solid #68d6de66;border-color:var(--cyan)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .field{grid-template-columns:1fr 86px}.check{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:9px 0}.check input{accent-color:var(--cyan)}button{border:1px solid #4f657c;background:#273545;color:var(--ink);padding:9px 12px;border-radius:9px;font-weight:650;cursor:pointer}button:hover{background:#324558}.main{display:grid;gap:18px}.summary{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:10px}.stat{padding:14px;background:#1a202b;border:1px solid #344051;border-radius:12px;min-height:82px}.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.stat strong{display:block;margin-top:8px;font-size:21px;font-variant-numeric:tabular-nums}.stat .small{font-size:15px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}.phase-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.phase-card{border:1px solid #354153;border-radius:11px;padding:12px;background:#151b24}.phase-card b{display:block;color:var(--cyan);font-size:12px;letter-spacing:.04em}.phase-card strong{display:block;margin:7px 0;font-size:19px}.phase-card small{display:block;color:var(--muted);font-size:11px;line-height:1.55}.phase-card:nth-child(2) b{color:var(--green)}.phase-card:nth-child(3) b{color:var(--orange)}.phase-card:nth-child(4) b{color:var(--violet)}.chart-panel{min-width:0}.chart-label{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.chart-label small{color:var(--muted)}canvas{display:block;width:100%;height:230px;margin-top:8px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:5px}.dot{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:5px}.tablewrap{overflow:auto;max-height:430px;border:1px solid #354153;border-radius:10px}table{width:100%;border-collapse:collapse;min-width:840px;font-size:12px;font-variant-numeric:tabular-nums}thead{position:sticky;top:0;background:#252e3d;z-index:1}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid #ffffff12;white-space:nowrap}th:first-child,td:first-child{text-align:left}tbody tr:hover{background:#ffffff08}tbody tr.active{background:#68d6de18;color:#d9feff}.formula{font-size:12px;line-height:1.55;color:var(--muted);padding:13px 15px;background:#111720;border-radius:10px;overflow-wrap:anywhere}.formula code{color:#d8e6f4}.foot{color:var(--muted);font-size:12px;margin:2px 0 0}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#252e3b;border:1px solid #3c4a5d;font-size:11px;color:#c5d2e0}.accent{color:var(--cyan)}@media(max-width:1050px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.controls>h2{grid-column:1/-1}.summary{grid-template-columns:repeat(3,1fr)}}@media(max-width:680px){.phase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 12px 36px}header{align-items:flex-start;flex-direction:column}.controls,.charts{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}.field{grid-template-columns:1fr 100px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Progresión de NPC</h1><p class="lead">Explora cómo crecerían la vida, el ataque, la defensa y otras estadísticas de cada enemigo al subir de nivel.</p></div><span class="badge">Simulación editable · no cambia Unity</span></header>
+<div class="notice"><strong>Regla de subida provisional.</strong> El proyecto actual guarda el nivel del personaje, pero todavía no aplica crecimiento por nivel. Aquí eliges una curva de prueba; sus resultados no representan aún el combate real.</div>
+<div class="layout">
+<aside class="panel controls" aria-label="Configuración del simulador">
+<h2>Perfil y progresión</h2>
+<div class="control-block">
+<div class="field"><label for="npc">Enemigo</label><select id="npc"></select></div>
+<div class="field"><label for="curve">Modelo de crecimiento</label><select id="curve"><option value="linear">Lineal por nivel</option><option value="compound">Compuesto</option></select></div>
+<div class="field"><label for="maxLevel">Nivel máximo a mostrar</label><input id="maxLevel" type="number" min="1" max="100" value="30"></div>
+<div class="field"><label for="focusLevel">Nivel seleccionado</label><input id="focusLevel" type="number" min="1" max="100" value="10"></div>
+</div>
+<div class="control-block"><h3>Crecimiento por nivel · %</h3>
+<div class="two">
+<div class="field"><label for="gAtk">Ataque</label><input id="gAtk" type="number" min="0" max="100" step="0.1" value="4"></div>
+<div class="field"><label for="gDef">Defensa</label><input id="gDef" type="number" min="0" max="100" step="0.1" value="3"></div>
+<div class="field"><label for="gHp">Vida</label><input id="gHp" type="number" min="0" max="100" step="0.1" value="6"></div>
+<div class="field"><label for="gSpeed">Velocidad</label><input id="gSpeed" type="number" min="0" max="100" step="0.1" value="1"></div>
+<div class="field"><label for="gStamina">Aguante</label><input id="gStamina" type="number" min="0" max="100" step="0.1" value="3"></div>
+<div class="field"><label for="gAnomaly">Anomalía</label><input id="gAnomaly" type="number" min="0" max="100" step="0.1" value="0"></div>
+</div>
+<div class="field"><label for="gMastery">Maestría añadida por nivel</label><input id="gMastery" type="number" min="0" max="1000" step="1" value="5"></div>
+<div class="field"><label for="gMitigation">Mitigación añadida por nivel</label><input id="gMitigation" type="number" min="0" max="20" step="0.1" value="0.2"></div>
+<label class="check"><input id="clamp" type="checkbox"> Limitar al rango marcado en RaceData</label>
+</div>
+<div class="control-block"><h3>Multiplicadores de clase</h3>
+<div class="two">
+<div class="field"><label for="classAtk">Ataque ×</label><input id="classAtk" type="number" min="0" step="0.05" value="1"></div>
+<div class="field"><label for="classDef">Defensa ×</label><input id="classDef" type="number" min="0" step="0.05" value="1"></div>
+<div class="field"><label for="classHp">Vida ×</label><input id="classHp" type="number" min="0" step="0.05" value="1"></div>
+<div class="field"><label for="classSpeed">Velocidad ×</label><input id="classSpeed" type="number" min="0" step="0.05" value="1"></div>
+<div class="field"><label for="classMit">Mitigación +</label><input id="classMit" type="number" min="0" max="0.4" step="0.01" value="0"></div>
+<div class="field"><label for="classAnomaly">Anomalía ×</label><input id="classAnomaly" type="number" min="0" step="0.05" value="1"></div>
+</div>
+<div class="field"><label for="classMastery">Maestría inicial</label><input id="classMastery" type="number" min="0" value="10"></div>
+</div>
+<div class="control-block"><h3>Golpe de referencia</h3>
+<div class="field"><label for="damageType">Tipo de golpe</label><select id="damageType"><option value="physical">Físico</option><option value="elemental">Elemental</option></select></div>
+<div class="two">
+<div class="field"><label for="atkSkill">Multiplicador ataque %</label><input id="atkSkill" type="number" min="0" value="100"></div>
+<div class="field"><label for="damageSkill">Multiplicador daño %</label><input id="damageSkill" type="number" min="0" value="100"></div>
+<div class="field"><label for="additive">Daño aditivo</label><input id="additive" type="number" min="0" value="0"></div>
+<div class="field"><label for="resMult">Resistencia ×</label><input id="resMult" type="number" min="0" step="0.05" value="1"></div>
+<div class="field"><label for="elemBonus">Bono elemental %</label><input id="elemBonus" type="number" min="0" max="500" value="50"></div>
+<div class="field"><label for="critChance">Prob. crítica %</label><input id="critChance" type="number" min="0" max="100" value="0"></div>
+</div>
+<div class="field"><label for="critBonus">Bono crítico %</label><input id="critBonus" type="number" min="0" max="1000" value="0"></div>
+</div>
+<button id="reset" type="button">Restaurar valores de demostración</button>
+<p class="foot">El crecimiento inicial es editable y solo sirve para comparar curvas; no se ha aprobado como regla de diseño.</p>
+</aside>
+<section class="main">
+<div class="summary" aria-live="polite">
+<div class="stat"><span>Enemigo</span><strong id="sumName" class="small">—</strong></div>
+<div class="stat"><span>Nivel</span><strong id="sumLevel">—</strong></div>
+<div class="stat"><span>Vida máxima</span><strong id="sumHp">—</strong></div>
+<div class="stat"><span>Ataque</span><strong id="sumAttack">—</strong></div>
+<div class="stat"><span>Golpe esperado</span><strong id="sumDamage">—</strong></div>
+</div>
+<div class="charts">
+<section class="panel chart-panel"><div class="chart-label"><h2>Vida por nivel</h2><small>PV</small></div><canvas id="hpChart" aria-label="Gráfico de vida por nivel"></canvas><div class="legend"><span><i class="dot" style="background:var(--green)"></i>Vida máxima</span></div></section>
+<section class="panel chart-panel"><div class="chart-label"><h2>Ataque y daño</h2><small>Golpe de referencia</small></div><canvas id="damageChart" aria-label="Gráfico de ataque y daño esperado por nivel"></canvas><div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>Ataque</span><span><i class="dot" style="background:var(--violet)"></i>Daño esperado</span></div></section>
+</div>
+<section class="panel"><div class="chart-label"><h2>Hitos de progresión</h2><span class="pill">Inicio · temprana · media · final</span></div><p class="foot" style="margin-bottom:12px">Los hitos usan el 25%, 50%, 75% y 100% del recorrido de niveles mostrado. Son puntos de comparación basados en las fases del Excel; no fijan los niveles definitivos de la torre.</p><div class="phase-grid" id="phaseCards" aria-live="polite"></div></section><section class="panel"><div class="chart-label"><h2>Estadísticas por nivel</h2><span class="pill" id="rowsLabel">—</span></div><div class="tablewrap"><table><thead><tr><th>Nivel</th><th>PV</th><th>Ataque</th><th>Defensa</th><th>Velocidad</th><th>Aguante</th><th>Mitigación</th><th>Maestría</th><th>Anomalía</th><th>Daño normal</th><th>Daño esperado</th><th>Crítico</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel"><h2>Fórmulas usadas</h2><div class="formula"><strong>Estadísticas:</strong> nivel lineal = base × (1 + crecimiento × niveles transcurridos); compuesto = base × (1 + crecimiento)<sup>niveles transcurridos</sup>. La base usa <code>RaceData × ClassData</code> como hace <code>Character</code>.<br><br><strong>Daño:</strong> <code>BaseDamage = ataque × multiplicador de ataque × multiplicador de daño + daño aditivo</code>; <code>Damage = BaseDamage × resistencia × multiplicador elemental × (1 + prob. crítica × bono crítico)</code>. Para Elemental, el multiplicador usa la fórmula de Maestría y Bono Elemental del Excel; <code>AdditionalBonus</code> queda fuera.</div><p class="foot">Alcance actual: la calculadora toma la resistencia como un multiplicador directo (1 = neutral). No modela estados, reacciones, escalado de nivel del rival ni turnos/AV.</p></section>
+</section>
+</div>
+</main>
+<script>
+const npcData=[
+ {name:'Slimes',race:'Slime elemental',world:'Comunes',atk:20,def:20,hp:35,speed:80,stamina:120,mit:0,anomaly:1.00},
+ {name:'Grud',race:'Grud de corteza',world:'Bosque · mundo 1',atk:45,def:50,hp:130,speed:75,stamina:190,mit:.10,anomaly:1.08},
+ {name:'Troll',race:'Troll pétreo',world:'Bosque · mundo 1',atk:55,def:80,hp:190,speed:65,stamina:230,mit:.18,anomaly:1.04},
+ {name:'Seta',race:'Hongo de esporas',world:'Bosque · mundo 1',atk:60,def:35,hp:95,speed:125,stamina:175,mit:.03,anomaly:1.18},
+ {name:'Capa',race:'Encapuchado errante',world:'Bosque · mundo 1',atk:48,def:35,hp:85,speed:155,stamina:175,mit:.02,anomaly:1.12},
+ {name:'Lobos',race:'Lobo de escarcha',world:'Nieve · mundo 2',atk:95,def:65,hp:220,speed:175,stamina:320,mit:.08,anomaly:1.22},
+ {name:'Yeti',race:'Yeti invernal',world:'Nieve · mundo 2',atk:100,def:105,hp:310,speed:95,stamina:340,mit:.18,anomaly:1.20},
+ {name:'Piñas',race:'Piña viviente',world:'Nieve · mundo 2',atk:85,def:65,hp:205,speed:135,stamina:290,mit:.07,anomaly:1.30},
+ {name:'Fenrir',race:'Fenrir glacial',world:'Nieve · mundo 2',atk:140,def:115,hp:390,speed:205,stamina:470,mit:.25,anomaly:1.45},
+ {name:'Bufon',race:'Bufón enmascarado',world:'Castillo · mundo 3',atk:155,def:95,hp:350,speed:240,stamina:480,mit:.20,anomaly:1.62},
+ {name:'Caballero',race:'Caballero del espadón',world:'Castillo · mundo 3',atk:170,def:140,hp:460,speed:125,stamina:540,mit:.35,anomaly:1.38},
+ {name:'Mimico',race:'Mímico de lengua',world:'Castillo · mundo 3',atk:175,def:105,hp:390,speed:215,stamina:470,mit:.24,anomaly:1.68},
+ {name:'Puppet',race:'Marioneta de hilos',world:'Castillo · mundo 3',atk:155,def:115,hp:410,speed:180,stamina:520,mit:.28,anomaly:1.58},
+ {name:'Dragon',race:'Dragón primordial',world:'Castillo · mundo 3',atk:220,def:150,hp:500,speed:170,stamina:600,mit:.40,anomaly:1.85}
+];
+const $=id=>document.getElementById(id);const fmt=(n,d=1)=>Number.isFinite(n)?n.toLocaleString('es-ES',{maximumFractionDigits:d}):'—';
+const select=$('npc');let lastWorld='';for(const n of npcData){if(n.world!==lastWorld){const group=document.createElement('optgroup');group.label=n.world;select.appendChild(group);lastWorld=n.world;group.appendChild(new Option(`${n.name} · ${n.race}`,n.name));}else select.lastElementChild.appendChild(new Option(`${n.name} · ${n.race}`,n.name));}
+const inputs=['npc','curve','maxLevel','focusLevel','gAtk','gDef','gHp','gSpeed','gStamina','gAnomaly','gMastery','gMitigation','clamp','classAtk','classDef','classHp','classSpeed','classMit','classAnomaly','classMastery','damageType','atkSkill','damageSkill','additive','resMult','elemBonus','critChance','critBonus'];
+function val(id){const x=$(id);return x.type==='checkbox'?x.checked:Number(x.value)||0}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function growth(base,pct,steps,mode){const r=Math.max(0,pct)/100;return mode==='compound'?base*Math.pow(1+r,steps):base*(1+r*steps)}
+function stateAt(npc,level){const steps=Math.max(0,level-1),mode=val('curve'),f=(base,pct,key)=>growth(base*val(key),pct,steps,mode);let atk=f(npc.atk,val('gAtk'),'classAtk'),def=f(npc.def,val('gDef'),'classDef'),hp=f(npc.hp,val('gHp'),'classHp'),speed=f(npc.speed,val('gSpeed'),'classSpeed'),stamina=growth(npc.stamina,val('gStamina'),steps,mode),anomaly=growth(npc.anomaly*val('classAnomaly'),val('gAnomaly'),steps,mode),mastery=val('classMastery')+val('gMastery')*steps,mit=clamp(npc.mit+val('classMit')+val('gMitigation')*steps/100,0,.95);if(val('clamp')){atk=clamp(atk,5,250);def=clamp(def,20,150);hp=clamp(hp,10,500);speed=clamp(speed,60,280);stamina=clamp(stamina,100,600);anomaly=clamp(anomaly,1,2);mit=clamp(mit,0,.4)}return{level,atk,def,hp,speed,stamina,anomaly,mastery,mit}}
+function damageAt(s){const base=s.atk*(val('atkSkill')/100)*(val('damageSkill')/100)+val('additive');let elemental=1;if(val('damageType')==='elemental'){const em=val('elemBonus')/100;const masteryMult=(2*s.mastery/(s.mastery+1200))*(1+s.anomaly);const elementBonus=((1+s.mastery)*(1+em)*.6)/((1+s.mastery)+1250)*((1+em)*1.2);elemental=masteryMult*(1+elementBonus)}const resist=val('resMult'),crit=val('critChance')/100,critBonus=val('critBonus')/100;return{base,normal:base*resist*elemental,expected:base*resist*elemental*(1+crit*critBonus),critical:base*resist*elemental*(1+critBonus),elemental}}
+function dataSeries(){const npc=npcData.find(n=>n.name===val('npc'))||npcData[0],max=clamp(Math.round(val('maxLevel')),1,100);$('maxLevel').value=max;$('focusLevel').max=max;const focus=clamp(Math.round(val('focusLevel')),1,max);$('focusLevel').value=focus;const rows=[];for(let l=1;l<=max;l++){const s=stateAt(npc,l),d=damageAt(s);rows.push({...s,...d})}return{npc,rows,focus}}
+function draw(canvas,series,keys,colors,ySuffix,phases=[]){const ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,rect.height*dpr);ctx.scale(dpr,dpr);const w=rect.width,h=rect.height,p={l:55,r:14,t:14,b:32};ctx.clearRect(0,0,w,h);ctx.font='11px Segoe UI';const maxY=Math.max(1,...series.flatMap(x=>keys.map(k=>x[k])))*1.12,minY=0;ctx.strokeStyle='#344052';ctx.fillStyle='#a9b5c5';ctx.lineWidth=1;for(let i=0;i<5;i++){const y=p.t+(h-p.t-p.b)*i/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(fmt(maxY*(1-i/4),0)+ySuffix,4,y+4)}const xAt=i=>p.l+(w-p.l-p.r)*(series.length<2?0:i/(series.length-1)),yAt=v=>h-p.b-(h-p.t-p.b)*(v-minY)/(maxY-minY);for(let z=0;z<keys.length;z++){ctx.strokeStyle=colors[z];ctx.lineWidth=2.5;ctx.beginPath();series.forEach((s,i)=>{const x=xAt(i),y=yAt(s[keys[z]]);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke()}for(const phase of phases){const i=phase.level-1;if(series[i]){const x=xAt(i);ctx.strokeStyle=phase.color;ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(x,p.t);ctx.lineTo(x,h-p.b);ctx.stroke();ctx.setLineDash([])}}ctx.fillStyle='#a9b5c5';const ticks=[0,Math.floor((series.length-1)/2),series.length-1];for(const i of [...new Set(ticks)])ctx.fillText(`Nv. ${series[i].level}`,xAt(i)-14,h-8);const focus=val('focusLevel')-1;if(series[focus]){ctx.strokeStyle='#ffffff88';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(xAt(focus),p.t);ctx.lineTo(xAt(focus),h-p.b);ctx.stroke();ctx.setLineDash([])}}
+function render(){const{npc,rows,focus}=dataSeries(),s=rows[focus-1],d=damageAt(s);const phaseDefs=[['Inicio',.25,'#68d6de'],['Temprana',.50,'#99e6a5'],['Media',.75,'#ffbd78'],['Final',1,'#c49bff']];const phases=phaseDefs.map(([name,pct,color])=>{const level=Math.max(1,Math.min(rows.length,Math.round(1+(rows.length-1)*pct)));return{name,pct,color,level,stats:rows[level-1]}});$('phaseCards').innerHTML=phases.map(p=>`<div class="phase-card"><b>${p.name.toUpperCase()} · NIVEL ${p.level}</b><strong>${fmt(p.stats.expected,1)} <small style="display:inline;color:var(--muted)">daño esperado</small></strong><small>PV ${fmt(p.stats.hp,0)} · ATQ ${fmt(p.stats.atk,1)} · DEF ${fmt(p.stats.def,1)}<br>Maestría ${fmt(p.stats.mastery,0)} · Anomalía ${fmt(p.stats.anomaly,2)}</small></div>`).join('');$('sumName').textContent=npc.race;$('sumLevel').textContent=focus;$('sumHp').textContent=fmt(s.hp,0);$('sumAttack').textContent=fmt(s.atk,1);$('sumDamage').textContent=fmt(d.expected,1);$('rowsLabel').textContent=`${rows.length} niveles · ${npc.world}`;$('rows').innerHTML=rows.map(r=>`<tr class="${r.level===focus?'active':''}"><td>${r.level}</td><td>${fmt(r.hp,0)}</td><td>${fmt(r.atk,1)}</td><td>${fmt(r.def,1)}</td><td>${fmt(r.speed,1)}</td><td>${fmt(r.stamina,1)}</td><td>${fmt(r.mit*100,1)}%</td><td>${fmt(r.mastery,0)}</td><td>${fmt(r.anomaly,2)}</td><td>${fmt(r.normal,1)}</td><td>${fmt(r.expected,1)}</td><td>${fmt(r.critical,1)}</td></tr>`).join('');draw($('hpChart'),rows,['hp'],['#99e6a5'],'',phases);draw($('damageChart'),rows,['atk','expected'],['#68d6de','#c49bff'],'',phases)}
+inputs.forEach(id=>$(id).addEventListener('input',render));$('reset').addEventListener('click',()=>{const defaults={curve:'linear',maxLevel:30,focusLevel:10,gAtk:4,gDef:3,gHp:6,gSpeed:1,gStamina:3,gAnomaly:0,gMastery:5,gMitigation:.2,clamp:false,classAtk:1,classDef:1,classHp:1,classSpeed:1,classMit:0,classAnomaly:1,classMastery:10,damageType:'elemental',atkSkill:100,damageSkill:100,additive:0,resMult:1,elemBonus:50,critChance:0,critBonus:0};for(const [id,v] of Object.entries(defaults))$(id).type==='checkbox'?$(id).checked=v:$(id).value=v;render()});window.addEventListener('resize',render);render();
+</script>
+</body>
+</html>
+

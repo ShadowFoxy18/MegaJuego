@@ -124,13 +124,14 @@ public class TurnQueue
         ResetAV(nickname);
     }
 
-    public string ProcessNextTurn()
+    public string ProcessNextTurn(bool debugMode = false)
     {
         string nextActor = GetNextActor();
 
         if (nextActor == null)
         {
-            Debug.Log("No participants left to act.");
+            if (debugMode)
+                Debug.Log("[Combate] La cola no contiene unidades que puedan actuar.");
             return null;
         }
 

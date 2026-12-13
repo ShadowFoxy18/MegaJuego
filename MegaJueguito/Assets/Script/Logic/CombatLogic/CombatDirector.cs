@@ -11,10 +11,17 @@ public class CombatDirector : MonoBehaviour
     private int _currentWaveIndex = 0;
     private bool _encounterReceived;
     private bool _encounterFinished;
+    private bool debugMode;
 
     public string EncounterId { get; private set; }
     public int AllyCount { get; private set; }
     public int EnemyCount { get; private set; }
+    public bool DebugMode => debugMode;
+
+    public void SetDebugMode(bool enabled)
+    {
+        debugMode = enabled;
+    }
 
     /// <summary>
     /// Valida ambos equipos antes de registrarlos en la cola y conserva las oleadas.
@@ -51,8 +58,8 @@ public class CombatDirector : MonoBehaviour
         RegisterTeam(Team.Antagonist, _enemyWaves[0]);
         _encounterReceived = true;
 
-        Debug.Log($"CombatDirector recibió '{EncounterId}': {AllyCount} aliados, " +
-                  $"{EnemyCount} enemigos totales; oleada 1/{_enemyWaves.Count} registrada.", this);
+        LogDebug($"CombatDirector recibió '{EncounterId}': {AllyCount} aliados, " +
+                 $"{EnemyCount} enemigos totales; oleada 1/{_enemyWaves.Count} registrada.");
         return true;
     }
 
@@ -107,6 +114,7 @@ public class CombatDirector : MonoBehaviour
         bool endWave = waveIndex >= _enemyWaves.Count;
         if (!endWave)
         {
+            LogDebug($"Se registra la oleada {waveIndex + 1}/{_enemyWaves.Count}.");
             RegisterTeam(Team.Antagonist, _enemyWaves[waveIndex]);
         }
 
@@ -126,6 +134,9 @@ public class CombatDirector : MonoBehaviour
             {
                 Debug.LogWarning($"{kvp.Key} no tiene un ITurnAgent asignado — no podrá decidir acciones.");
             }
+
+            LogDebug($"Unidad registrada: {nickname} | equipo: {team} | velocidad: " +
+                     $"{kvp.Value.Participant.Speed:0.##} | agente: {(kvp.Value.Agent == null ? "ninguno" : kvp.Value.Agent.GetType().Name)}.");
         }
     }
 
@@ -159,37 +170,61 @@ public class CombatDirector : MonoBehaviour
 
     public void ProcessTurn()
     {
-        string nickname = turnQueue.ProcessNextTurn();
-        if (nickname == null) return;
+        string nickname = turnQueue.ProcessNextTurn(debugMode);
+        if (nickname == null)
+        {
+            LogDebug("La cola no devolvió un actor para este paso.");
+            return;
+        }
 
         CombatUnit unit = GetCombatUnit(nickname);
-        if (unit == null || unit.Agent == null) return;
+        if (unit == null)
+        {
+            LogDebug($"El actor '{nickname}' no tiene CombatUnit asociado.");
+            return;
+        }
+
+        LogDebug($"Empieza el turno de '{nickname}' ({unit.Team}).");
+        if (unit.Agent == null)
+        {
+            LogDebug($"'{nickname}' no tiene agente; no se ha generado una decisión.");
+            return;
+        }
 
         BattleContext context = BuildBattleContext(nickname);
         TurnAction decision = unit.Agent.DecideAction(context);
 
-        Debug.Log($"{nickname} decidió: {decision.type} -> {decision.targetNickname}");
+        LogDebug($"Decisión propuesta por '{nickname}': {decision.type} -> {decision.targetNickname}. " +
+                 "La acción todavía no se ejecuta en esta fase.");
     }
 
     public void RemoveUnit(string nickname)
     {
+        CombatUnit removedUnit = GetCombatUnit(nickname);
         Team wipedTeam = turnQueue.RemoveParticipant(nickname);
         _units.Remove(nickname);
+        LogDebug($"Unidad retirada: '{nickname}' ({(removedUnit != null ? removedUnit.Team.ToString() : "desconocido")}).");
 
         if (wipedTeam == Team.Antagonist)
         {
             _currentWaveIndex++;
             if (TryAdvanceWave(_currentWaveIndex))
             {
-                Debug.Log("Victoria: no quedan más oleadas.");
+                LogDebug("Victoria: no quedan más oleadas.");
                 ReturnToSavedPositionIfAvailable();
             }
         }
         else if (wipedTeam == Team.Protagonist)
         {
-            Debug.Log("Derrota.");
+            LogDebug("Derrota.");
             ReturnToSavedPositionIfAvailable();
         }
+    }
+
+    private void LogDebug(string message)
+    {
+        if (debugMode)
+            Debug.Log($"[Combate] {message}", this);
     }
 
     private void ReturnToSavedPositionIfAvailable()

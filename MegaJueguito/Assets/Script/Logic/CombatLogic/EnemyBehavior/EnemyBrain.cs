@@ -7,7 +7,9 @@ public abstract class EnemyBrain : ITurnAgent
         string target = SelectTarget(context);
         TurnAction decision = BuildAction(target, context);
 
-        Debug.Log($"{context.selfNickname} (EnemyBrain) decide: {decision.type} a {decision.targetNickname}");
+        if (context.director != null && context.director.DebugMode)
+            Debug.Log($"[Combate] IA '{context.selfNickname}' propone {decision.type} contra '{decision.targetNickname}'.",
+                context.director);
 
         return decision;
     }

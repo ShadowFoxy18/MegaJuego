@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fd0eeecf9344a86bf0c4fa622a73530, type: 3}
+  m_Name: EnemyCatalog
+  m_EditorClassIdentifier: 
+  commonEnemies:
+  - enemyName: Slimes
+    region: 4
+    combatData: {fileID: 11400000, guid: aec7058e240b448dabd838eab6b71bf5, type: 2}
+    objects: alma elemental
+    cd: '1, 4, 7'
+    obj:
+    - Moco etero
+  world1Enemies:
+  - enemyName: Grud
+    region: 1
+    combatData: {fileID: 11400000, guid: c74527f2f8854a939f8cb0655df9a3de, type: 2}
+    objects: Corazon de la naturaleza
+    cd: '3'
+    obj:
+    - Calabera
+    - Corazon naturaleza
+  - enemyName: Troll
+    region: 1
+    combatData: {fileID: 11400000, guid: 0a3e7ef65dc24d6bb7d8531180e480fb, type: 2}
+    objects: Piedras etereas
+    cd: '2'
+    obj:
+    - Musgo etero
+  - enemyName: Seta
+    region: 1
+    combatData: {fileID: 11400000, guid: 86ff6074378344a496d57507de4cfb17, type: 2}
+    objects: lanza
+    cd: '3'
+    obj:
+    - Bote de esporas
+  - enemyName: Capa
+    region: 1
+    combatData: {fileID: 11400000, guid: cf8b0fe2da484ef48fe4a693b3146b7f, type: 2}
+    objects: Sombrero y capa
+    cd: '4'
+    obj: []
+  world2Enemies:
+  - enemyName: Lobos
+    region: 2
+    combatData: {fileID: 11400000, guid: a423b9baa9e045468203e81f96cdbd1d, type: 2}
+    objects: Colmillos
+    cd: '5'
+    obj:
+    - Colmillo
+  - enemyName: Yeti
+    region: 2
+    combatData: {fileID: 11400000, guid: ce336c9377c44115ba12afaf27827beb, type: 2}
+    objects: Los cuernos invernales
+    cd: '6'
+    obj: []
+  - enemyName: Piñas
+    region: 2
+    combatData: {fileID: 11400000, guid: 448260a8de2c4021aa726aae87eb912a, type: 2}
+    objects: Semilla de pino
+    cd: '4'
+    obj: []
+  - enemyName: Fenrir
+    region: 2
+    combatData: {fileID: 11400000, guid: d169327ed2194cf7b2e946da09770b72, type: 2}
+    objects: colmillos v2
+    cd: '7'
+    obj: []
+  world3Enemies:
+  - enemyName: Bufon
+    region: 3
+    combatData: {fileID: 11400000, guid: 50aecb34720b456aae00246ebdad8dff, type: 2}
+    objects: Mascara emocion
+    cd: '8'
+    obj: []
+  - enemyName: Caballero
+    region: 3
+    combatData: {fileID: 11400000, guid: 4da1dc183435486097efc77aaa704d55, type: 2}
+    objects: espadon
+    cd: '7'
+    obj: []
+  - enemyName: Mimico
+    region: 3
+    combatData: {fileID: 11400000, guid: dc355e5af5324a77bac193cc7ea049a5, type: 2}
+    objects: lengua
+    cd: '7'
+    obj: []
+  - enemyName: Puppet
+    region: 3
+    combatData: {fileID: 11400000, guid: 62c59035df8442999ef660633bf9bbbd, type: 2}
+    objects: Hilos y mimiPuppets
+    cd: '9'
+    obj: []
+  - enemyName: Dragon
+    region: 3
+    combatData: {fileID: 11400000, guid: fbf0ec5804e74076b009b76b8dc97a3d, type: 2}
+    objects: Corazon Primordial
+    cd: '10'
+    obj: []

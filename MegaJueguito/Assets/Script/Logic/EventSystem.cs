@@ -5,6 +5,8 @@ using UnityEngine;
 public class EventSystem : MonoBehaviour
 {
     [SerializeField] private GameObject battleZonePrefab;
+    [SerializeField, Tooltip("Muestra el recorrido del encuentro, participantes y decisiones propuestas en la consola.")]
+    private bool debugMode = true;
 
     /// <summary>Se emite cuando un sistema solicita iniciar un encuentro.</summary>
     public event Action<string> EncounterRequested;
@@ -25,7 +27,8 @@ public class EventSystem : MonoBehaviour
             return;
         }
 
-        Debug.Log($"EventSystem recibió la solicitud de encuentro '{encounterId}'.", this);
+        if (debugMode)
+            Debug.Log($"[Combate] EventSystem recibió la solicitud de encuentro '{encounterId}'.", this);
         EncounterRequested?.Invoke(encounterId);
     }
 
@@ -78,6 +81,13 @@ public class EventSystem : MonoBehaviour
             return false;
         }
 
+        if (debugMode)
+        {
+            Debug.Log($"[Combate] Preparando '{encounter.EncounterId}'. Aliados: {string.Join(", ", protagonists.Keys)}.", this);
+            for (int i = 0; i < enemyWaves.Count; i++)
+                Debug.Log($"[Combate] Oleada {i + 1}: {string.Join(", ", enemyWaves[i].Keys)}.", this);
+        }
+
         return StartCombat(encounter.EncounterId, protagonists, enemyWaves);
     }
 
@@ -111,6 +121,7 @@ public class EventSystem : MonoBehaviour
             return false;
         }
 
+        director.SetDebugMode(debugMode);
         if (!director.ReceiveEncounter(encounterId, protagonists, enemyWaves))
         {
             Debug.LogError("CombatDirector rechazó los datos del encuentro; se elimina la instancia incompleta.", director);
@@ -122,8 +133,9 @@ public class EventSystem : MonoBehaviour
         foreach (Dictionary<string, CombatUnit> wave in enemyWaves)
             enemyCount += wave.Count;
 
-        Debug.Log($"Encuentro '{encounterId}' entregado a CombatDirector: {protagonists.Count} aliados, " +
-                  $"{enemyCount} enemigos en {enemyWaves.Count} oleadas. Aún no se procesa ningún turno.", director);
+        if (debugMode)
+            Debug.Log($"[Combate] '{encounterId}' entregado: {protagonists.Count} aliados, " +
+                      $"{enemyCount} enemigos en {enemyWaves.Count} oleadas. Aún no se procesa ningún turno.", director);
         EncounterPrepared?.Invoke(encounterId, protagonists.Count, enemyCount);
         return true;
     }

@@ -151,3 +151,21 @@ El documento también enumera correctamente la falta de ejecución de acciones, 
 - Al preparar un encuentro desde el emisor, el Inspector debe tener asignados `EventSystem` y `CombatEncounterDefinition`; el asset debe tener oleadas con NPCs completos, y `PartyManager` una party con `CharacterView` ya inicializados. Hasta completar esa última dependencia, la validación debe detenerse con un mensaje claro de party vacía.
 - **Límite de esta fase:** se define, valida y entrega el paquete de equipos al director. No carga `CombatZone` como escena, no crea representaciones visuales, no toma turnos y no resuelve acciones ni daño.
 - **Siguiente trabajo necesario:** establecer cómo el selector/estado del jugador crea los objetos `Character`, inicializa `CharacterView` y llama a `ChangeParty()`. Después se puede configurar un encuentro de prueba real y verificar los recuentos recibidos desde el Inspector.
+
+## 12. Revisión de CombatZone y modo de depuración
+
+- En la escena actual hay un objeto raíz `Enemy`, pero su componente es solo `Transform`. Agrupa un objeto `Party` de presentación y un `PartyManager`; no contiene todavía una lista de enemigos de combate ni enlaza unidades con el director.
+- Se detectan dos objetos con `PartyManager`: uno en el grupo principal y otro bajo `Enemy`. Ambos tienen `actualParty` vacío. Como usan un singleton, el segundo se destruirá al iniciar si el primero ya estableció `Instance`; conviene dejar un solo propietario de la party.
+- El `EventSystem` que usa `CombatEncounterTestSender` es una instancia del prefab `Assets/Prefabs/System/EventSystem.prefab`; el `EventSystem` UI de Unity es otro componente distinto.
+- Se añadió el bool `debugMode` al `EventSystem` (activado inicialmente en el prefab). Esa única opción se propaga al `CombatDirector` y controla los logs de solicitud, nombres de equipos/oleadas, registro de unidades, actor y decisión propuesta, bajas y resultado. Los errores y avisos de configuración se mantienen visibles aunque debug esté apagado.
+- Las decisiones siguen siendo solo propuestas: `CombatDirector.ProcessTurn()` registra la acción, pero no la ejecuta. No encontré una llamada activa a `ProcessTurn()`, de modo que la parte de logs de turnos aparecerá cuando se conecte el avance de la cola.
+- La fase de transferencia continúa sin una prueba integral: `actualParty` está vacía y no se encontró ningún uso de `CharacterView.SetCharacter()` ni de `PartyManager.ChangeParty()`. El grupo `Enemy` de la escena no reemplaza `CombatEncounterDefinition` ni las unidades `CombatUnit`.
+
+## 13. Catálogo de enemigos por mundo y región
+
+- El módulo está en `Assets/Script/Logic/CombatLogic/Catalog/EnemyCatalog.cs` y su asset en `Assets/Data/Combat/Catalog/EnemyCatalog.asset`.
+- El asset contiene enemigos Comunes y de World 1, World 2 y World 3. La distribución actual de la captura se ha asignado provisionalmente como Slimes → Comunes, Forest → World 1, Frozen → World 2 y Castle → World 3; se puede reorganizar en el Inspector.
+- Cada ficha conserva el nombre, región, referencia a su asset `NPCData`, `Objetos`, `CD` como texto literal y una lista `Obj`. `CD` no se interpreta ni transforma porque su significado aún no se ha definido.
+- `GetEnemiesForWorld(world)` combina los comunes con el mundo elegido, `GetEnemiesByRegion(region)` filtra por bioma, `GetAllEnemies()` devuelve todas las fichas y `GetCombatDataForWorld()` devuelve solo los NPCData completos.
+- `Assets/Data/Combat/Catalog/NPCData/` contiene un asset `NPCData` por cada uno de los 14 enemigos. Por ahora solo tienen nombre y nivel base 1; raza, clase y arma siguen sin asignar. `TrueNeutral` es un alineamiento provisional para la ficha, no una decisión de diseño.
+- `GetCombatDataForWorld()` omite NPCData incompletos hasta que tengan nombre, raza y clase; así no se pasan por error a la fábrica actual de encuentros.

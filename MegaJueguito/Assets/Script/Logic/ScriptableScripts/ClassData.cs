@@ -17,7 +17,7 @@ public class ClassData : ScriptableObject
     }
 
     [Range(1f, 2.5f)] public float baseAttackMultiplier = 1f;
-    [Range(1.1f, 1.8f)] public float baseDefenseMultiplier = 1.1f;
+    [Range(1f, 1.8f)] public float baseDefenseMultiplier = 1.1f;
     [Range(1f, 5f)] public float baseHealthMultiplier = 1f;
     [Range(1f, 3f)] public float baseSpeedMultiplier = 1f;
 
