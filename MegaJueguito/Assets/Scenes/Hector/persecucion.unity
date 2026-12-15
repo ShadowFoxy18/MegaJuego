@@ -691,7 +691,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1027105426863856719, guid: 59885a6df9e123e4b94d4ab11898c38f, type: 3}
       propertyPath: m_Name
-      value: Interaction TpA
+      value: BasicEnemyExample1
       objectReference: {fileID: 0}
     - target: {fileID: 3182272620800187922, guid: 59885a6df9e123e4b94d4ab11898c38f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -732,10 +732,6 @@ PrefabInstance:
     - target: {fileID: 3182272620800187922, guid: 59885a6df9e123e4b94d4ab11898c38f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4717253877411762946, guid: 59885a6df9e123e4b94d4ab11898c38f, type: 3}
-      propertyPath: destinationInteractionSensor
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
