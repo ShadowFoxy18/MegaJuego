@@ -22,9 +22,11 @@ public class MovementEnemy : MovementBehavior
 
     private void Awake()
     {
-        body = GetComponent<Rigidbody2D>();
+        // MovementEnemy may live on a Logic child while the physical body stays
+        // on the enemy root. GetComponentInParent includes this object itself.
+        body = GetComponentInParent<Rigidbody2D>();
         if (body == null)
-            Debug.LogError("MovementEnemy necesita un Rigidbody2D en el mismo objeto.", this);
+            Debug.LogError("MovementEnemy necesita un Rigidbody2D en este objeto o en uno de sus padres.", this);
     }
 
     /// <summary>Sets the player to pursue. Passing null stops movement.</summary>
@@ -105,7 +107,9 @@ public class MovementEnemy : MovementBehavior
                 continue;
 
             Transform hitTransform = hitCollider.transform;
-            if (hitTransform == transform || hitTransform.IsChildOf(transform))
+            // Ignore every collider belonging to the moving enemy body, even
+            // when this script is attached to a child such as Logic.
+            if (hitTransform == body.transform || hitTransform.IsChildOf(body.transform))
                 continue;
 
             if (target != null && (hitTransform == target || hitTransform.IsChildOf(target)))
