@@ -23,7 +23,7 @@
 |---|---|---|
 | 1. Migración del núcleo de interacción | Integrada | Sensor común, detectores 2D/3D y dependencias migradas; GUID anteriores conservados. |
 | 2. Actualización del catálogo y documentación | Integrada | El catálogo y README corresponden a `sala_v2`; queda identificada la sala inicial provisional. |
-| 3. Reimportación y compilación en Unity | Completada | Unity importó y compiló los scripts sin errores C#. El log muestra dos advertencias ajenas a esta migración: `Goblin._name` oculta el campo base y un ejemplo de LeanTween usa `FindObjectsOfType` obsoleto. |
+| 3. Reimportación y compilación en Unity | Completada | Unity importó y compiló los scripts sin errores C#. El log muestra una advertencia ajena a esta migración: un ejemplo de LeanTween usa `FindObjectsOfType` obsoleto. |
 | 4. Integración de Warrior en Plaza 3D | Integrada en escena y código | La zona trigger está separada del collider sólido. `PlazaUI` muestra el botón al entrar; `IrALaDungeon` carga Dungeon al pulsar Interact. Probar en Play Mode. |
 | 5. Validación funcional 2D y 3D | Pendiente | Revisar enlaces del Inspector; probar varios colliders, retorno por puerta gemela, salida de piso, distancia desde TP y el flujo de Warrior en Plaza. |
 | 6. Factorización de lógica repetida | Propuesta para planificar | Introducir utilidades compartidas en orden, preservando estados del actor y serialización de lados. |

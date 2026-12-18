@@ -106,6 +106,8 @@ Fuentes consultadas:
 
 ## Simulaciones necesarias
 
+Para asignar recompensas iniciales de XP y costes de mejoras, consultar el [sistema de XP provisional](Info/Sistema_XP_Provisional_Aetherion.md). Separa la XP permanente de Legado del nivel de expedición y propone valores por amenaza, piso y rango de mejora; deben recalibrarse cuando se cierre el número real de encuentros por piso.
+
 La simulación debe recorrer la torre sala por sala y permitir editar XP obtenida, nivel inicial, XP necesaria por nivel, características base y crecimiento por personaje, recompensas, disponibilidad de equipo, mejoras del árbol, duración de encuentros y estadísticas de enemigos.
 
 Como mínimo, debe mostrar por sala o hito:

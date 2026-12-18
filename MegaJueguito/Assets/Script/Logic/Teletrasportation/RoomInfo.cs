@@ -23,6 +23,10 @@ public class RoomInfo : MonoBehaviour
     [Tooltip("Teletransportes RoomTeleport encontrados dentro de esta sala. Se actualiza al validar o refrescar referencias.")]
     [SerializeField] private List<RoomTeleport> roomTeleports = new List<RoomTeleport>();
 
+    [Header("Enemigos / Encuentros")]
+    [Tooltip("Reglas y encuentros permitidos para esta sala. El catálogo WFC los reconoce; la generación aún no los instancia.")]
+    [SerializeField] private WfcRoomEnemyRules enemyRules = new WfcRoomEnemyRules();
+
     // Permite colocar el componente en la raíz de la sala o en un hijo llamado "RoomInfo".
     private Transform RoomRoot
     {
@@ -67,6 +71,12 @@ public class RoomInfo : MonoBehaviour
     public IReadOnlyList<RoomTeleport> RoomTeleports
     {
         get { return roomTeleports; }
+    }
+
+    /// <summary>Configuración de encuentros que el catálogo de salas reconoce para la generación futura.</summary>
+    public WfcRoomEnemyRules EnemyRules
+    {
+        get { return enemyRules ?? (enemyRules = new WfcRoomEnemyRules()); }
     }
 
     /// <summary>Reads currently active portals from the hierarchy instead of the cached Inspector list.</summary>

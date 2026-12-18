@@ -12,7 +12,7 @@ La escena `Dungeon` contiene el prefab `Dungeon Generator`, el jugador y la UI c
 
 ## Reconocimiento del catálogo
 
-`WfcRoomCatalog.TryBuildOptions()` recorre el catálogo una vez, valida cada familia y devuelve las opciones que usan el solver y el constructor. Cada opción guarda una clave única basada en el nombre del prefab, una máscara booleana `[Norte, Este, Sur, Oeste]`, el prefab, el peso y las reglas de su familia. Los nombres repetidos reciben sufijos (`_2`, `_3`, ...).
+`WfcRoomCatalog.TryBuildOptions()` recorre el catálogo una vez, valida cada familia y devuelve las opciones que usan el solver y el constructor. Cada opción guarda una clave única basada en el nombre del prefab, una máscara booleana `[Norte, Este, Sur, Oeste]`, el prefab, el peso, las reglas de su familia y una copia de las reglas de encuentros que lee desde `RoomInfo`. Los nombres repetidos reciben sufijos (`_2`, `_3`, ...).
 
 Las orientaciones se leen desde los `RoomTeleport` activos que registra `RoomInfo.GetActiveTeleports()`. Si Unity no resuelve los componentes heredados al consultar el asset, el catálogo inspecciona una instancia temporal del prefab y la destruye al terminar. Comprueba también el vínculo entre `RoomInfo` y `TpController`, que exista un único TP por orientación y que cada TP tenga `InteractionSensor`. Cada variante conserva su propia máscara, aunque difiera de las otras de su familia.
 
@@ -48,6 +48,7 @@ El Inspector configura las dos primeras fases. Las dos siguientes se ejecutan co
 - `WfcDungeonDirector` y `WfcSolver`: restricciones, colapso WFC, conectividad y distancia al final; devuelven `WfcSolution`.
 - `WfcDungeonBuilder`: mide e instancia salas en un nodo temporal, refresca `RoomInfo` y devuelve centros y referencias por celda.
 - `RoomInfo` y `TpController`: identidad de sala y consulta de sus teletransportes.
+- `RoomInfo.EnemyRules` y `WfcRoomEnemyRules`: indica si la sala admite encuentros y qué `CombatEncounterDefinition` pueden elegirse. `WfcRoomOption` conserva una copia para que el Director pueda consumirla en una fase futura.
 - `RoomConnectionSupervisor`: valida todos los enlaces WFC antes de asignar destinos; también contiene una herramienta de conexiones manuales para otros mapas.
 - `RoomTeleport`: traslado entre salas, bloqueo de movimiento y ajuste del punto de llegada.
 - `Logic/Interact/DungeonFloorExit`: interacción con la salida final y solicitud de un nuevo piso.
@@ -87,7 +88,7 @@ La migración conserva los GUID de los componentes anteriores (`InteractionSenso
 
 1. **Actualizar compatibilidad — completada en código:** migrar sensor, detector 2D y dependencias de teletransporte/catálogo; añadir detector 3D; retirar `TeleportContactState`.
 2. **Actualizar configuración — completada en documentación/catálogo:** registrar la composición actual `sala_v2`, el sensor universal y las notas de integración.
-3. **Importar y compilar en Unity — completada:** el Editor importó los cambios y compiló los scripts sin errores C#. Quedan dos advertencias preexistentes en `Goblin.cs` y en un ejemplo de LeanTween. La revisión de eventos serializados y las pruebas funcionales siguen pendientes.
+3. **Importar y compilar en Unity — completada:** el Editor importó los cambios y compiló los scripts sin errores C#. Queda una advertencia preexistente en un ejemplo de LeanTween. La revisión de eventos serializados y las pruebas funcionales siguen pendientes.
 4. **Validar interacciones en Play Mode — pendiente:** probar entrada/salida 2D, varios colliders, retorno por puerta gemela, salida de piso y distancia desde TP; en Plaza, confirmar que Warrior muestra el botón al entrar en su área 3D y que `SceneTransitionInteractor` solicita Dungeon al gestor global al pulsar `Interact`.
 5. **Factorizar lógica repetida — propuesta:** crear `SideUtil` reutilizando `TeleportOrientation` (sin cambiar su orden serializado); luego `ActorMover`, `ActorControlLock`, `ScreenTransition` con host persistente y una referencia cacheada al jugador. Evaluar `SceneSingleton<T>` solo para servicios realmente únicos; conservar `ItemDatabase` como asset si su ciclo de vida actual basta.
 6. **Optimizar con mediciones — pendiente:** tras validar las mecánicas, perfilar generación WFC y triggers antes de ajustar `maxAttempts`, la limpieza de contactos o la gestión de colliders. Comparar tiempos, allocations y resultado con la misma escena y semilla.
@@ -96,7 +97,7 @@ La importación y compilación terminaron; la validación funcional sigue pendie
 
 ## Límites actuales
 
-- El generador produce un mapa de salas y conexiones; no asigna por sí mismo enemigos, encuentros, recompensas ni tipos de sala.
+- El generador reconoce qué encuentros permite cada sala, pero todavía no selecciona encuentros ni instancia enemigos. El futuro Director debe consumir `WfcRoomOption.EnemyRules` y aplicar las reglas de contenido.
 - Todas las salas conservan su orientación de prefab; las variantes rotadas deben añadirse por separado al catálogo.
 - La salida crea otro piso y reemplaza el conjunto de salas generado anteriormente.
 - `GlobalSceneManager` se crea una sola vez por sesión y conserva su Canvas de fundido; las escenas no necesitan un Canvas de transición propio.

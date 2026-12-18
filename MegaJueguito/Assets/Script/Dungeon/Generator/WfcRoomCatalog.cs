@@ -72,6 +72,7 @@ public sealed class WfcRoomOption
     public GameObject Prefab { get; private set; }
     public string PieceName { get; private set; }
     public WfcRoomOrientationMask OrientationMask { get; private set; }
+    public WfcRoomEnemyRules EnemyRules { get; private set; }
     public float Weight { get; private set; }
     public bool CanBeStart { get { return Source != null && Source.CanBeStart; } }
     public bool CanBeEnd { get { return Source != null && Source.CanBeEnd; } }
@@ -79,18 +80,19 @@ public sealed class WfcRoomOption
     public bool IsEmpty { get { return Prefab == null; } }
 
     public WfcRoomOption(WfcRoomPiece source, GameObject prefab, string pieceName,
-        WfcRoomOrientationMask orientationMask, float weight)
+        WfcRoomOrientationMask orientationMask, float weight, WfcRoomEnemyRules enemyRules)
     {
         Source = source;
         Prefab = prefab;
         PieceName = pieceName;
         OrientationMask = orientationMask;
         Weight = weight;
+        EnemyRules = enemyRules != null ? enemyRules.CreateSnapshot() : new WfcRoomEnemyRules();
     }
 
     public static WfcRoomOption Empty
     {
-        get { return new WfcRoomOption(null, null, "VACIO", default(WfcRoomOrientationMask), 1f); }
+        get { return new WfcRoomOption(null, null, "VACIO", default(WfcRoomOrientationMask), 1f, null); }
     }
 }
 
@@ -140,10 +142,11 @@ public class WfcRoomCatalog : MonoBehaviour
             foreach (GameObject prefab in prefabs)
             {
                 WfcRoomOrientationMask mask;
-                if (!TryInspectPrefab(prefab, errors, out mask))
+                WfcRoomEnemyRules enemyRules;
+                if (!TryInspectPrefab(prefab, errors, out mask, out enemyRules))
                     continue;
 
-                recognized.Add(new RecognizedPrefab(prefab, mask));
+                recognized.Add(new RecognizedPrefab(prefab, mask, enemyRules));
             }
 
             if (recognized.Count == 0) continue;
@@ -157,7 +160,8 @@ public class WfcRoomCatalog : MonoBehaviour
             foreach (RecognizedPrefab item in recognized)
             {
                 string key = CreateUniqueKey(item.Prefab.name, usedKeys);
-                options.Add(new WfcRoomOption(piece, item.Prefab, key, item.OrientationMask, variantWeight));
+                options.Add(new WfcRoomOption(piece, item.Prefab, key, item.OrientationMask,
+                    variantWeight, item.EnemyRules));
             }
         }
 
@@ -184,10 +188,12 @@ public class WfcRoomCatalog : MonoBehaviour
     }
 
     private static bool TryInspectPrefab(GameObject prefab, List<string> errors,
-        out WfcRoomOrientationMask mask)
+        out WfcRoomOrientationMask mask, out WfcRoomEnemyRules enemyRules)
     {
         mask = default(WfcRoomOrientationMask);
+        enemyRules = new WfcRoomEnemyRules();
         WfcRoomOrientationMask inspectedMask = default(WfcRoomOrientationMask);
+        WfcRoomEnemyRules inspectedEnemyRules = new WfcRoomEnemyRules();
         bool valid = false;
 
         InspectPrefabRoom(prefab, (roomInfo, controller, teleports) =>
@@ -198,6 +204,10 @@ public class WfcRoomCatalog : MonoBehaviour
                 errors.Add("'" + prefab.name + "' necesita RoomInfo y TpController.");
                 return;
             }
+
+            inspectedEnemyRules = roomInfo.EnemyRules.CreateSnapshot();
+            if (inspectedEnemyRules.CanContainEnemies && !inspectedEnemyRules.HasValidEncounterOption)
+                errors.Add("'" + prefab.name + "' permite encuentros, pero no tiene CombatEncounterDefinition asignados en RoomInfo.");
 
             HashSet<TeleportOrientation> checkedSides = new HashSet<TeleportOrientation>();
             foreach (RoomTeleport teleport in teleports)
@@ -220,6 +230,7 @@ public class WfcRoomCatalog : MonoBehaviour
         });
 
         mask = inspectedMask;
+        enemyRules = inspectedEnemyRules;
         return valid;
     }
 
@@ -288,18 +299,24 @@ public class WfcRoomCatalog : MonoBehaviour
             Debug.Log(option.PieceName + " | doors: " + option.OrientationMask +
                       " | max instances: " + (option.MaxInstances == 0 ? "unlimited" : option.MaxInstances.ToString()) +
                       " | weight: " + option.Weight + " | start: " + option.CanBeStart +
-                      " | end: " + option.CanBeEnd, this);
+                      " | end: " + option.CanBeEnd + " | encounters: " +
+                      (option.EnemyRules != null && option.EnemyRules.CanContainEnemies
+                          ? option.EnemyRules.EncounterOptions.Count.ToString()
+                          : "disabled"), this);
     }
 
     private sealed class RecognizedPrefab
     {
         public readonly GameObject Prefab;
         public readonly WfcRoomOrientationMask OrientationMask;
+        public readonly WfcRoomEnemyRules EnemyRules;
 
-        public RecognizedPrefab(GameObject prefab, WfcRoomOrientationMask orientationMask)
+        public RecognizedPrefab(GameObject prefab, WfcRoomOrientationMask orientationMask,
+            WfcRoomEnemyRules enemyRules)
         {
             Prefab = prefab;
             OrientationMask = orientationMask;
+            EnemyRules = enemyRules != null ? enemyRules.CreateSnapshot() : new WfcRoomEnemyRules();
         }
     }
 }

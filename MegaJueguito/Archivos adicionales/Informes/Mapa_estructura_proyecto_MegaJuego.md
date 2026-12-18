@@ -136,7 +136,7 @@ Scripts de combate actuales:
 - `TurnQueue.cs` y `ActionMoment.cs`: base para ordenar turnos por AV.
 - `CombatUnit.cs`, `ITurnAgent.cs`, `EnemyBrain.cs` y las fábricas: representación de unidades y decisiones enemigas.
 - `DamageManager.cs`, `Stats.cs`, `TurnTypes.cs` y `ElementType.cs`: datos y cálculo inicial de daño/acciones.
-- `Character.cs`, `Ethereal.cs`, `Human.cs`, `Goblin.cs` y `CharacterView.cs`: modelos de personajes y presentación.
+- `Character.cs`, `Ethereal.cs`, `EtherealCharacter.cs`, `Human.cs` y `CharacterView.cs`: modelos de personajes y presentación.
 
 **Estado:** hay componentes y una escena `CombatZone`, pero el combate no aparece conectado al recorrido activo de escenas. El código de daño también es una base inicial; las fórmulas completas y el diseño de reacciones están documentados en los artefactos de `Archivos adicionales`.
 
